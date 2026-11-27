@@ -9,6 +9,7 @@ import Login from './features/auth/Login.tsx'
 import ProtectedRoute from './features/auth/ProtectedRoute.tsx'
 import Register from './features/auth/Register.tsx'
 import Cart from './features/cart/Cart.tsx'
+import CartProvider from './features/cart/CartProvider.tsx'
 import Product from './features/catalog/Product.tsx'
 import Browser from './features/search/Browser.tsx'
 import NotFoundPage from './NotFoundPage.tsx'
@@ -16,19 +17,21 @@ import NotFoundPage from './NotFoundPage.tsx'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<App />} />
-            <Route path="/producto/:id" element={<Product />} />
-            <Route path="/buscar" element={<Browser />} />
-            <Route path="/carrito" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
-            <Route path="/ingresar" element={<Login />} />
-            <Route path="/registro" element={<Register />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <CartProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<App />} />
+              <Route path="/producto/:id" element={<Product />} />
+              <Route path="/buscar" element={<Browser />} />
+              <Route path="/carrito" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
+              <Route path="/ingresar" element={<Login />} />
+              <Route path="/registro" element={<Register />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   </StrictMode>
 )

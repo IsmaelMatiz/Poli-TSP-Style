@@ -1,11 +1,19 @@
-import { useEffect } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import useAuth from '../auth/useAuth.ts'
+import useCart from '../cart/useCart.ts'
 import ProductDetail from './ProductDetail.tsx'
 import useProduct from './useProduct.ts'
 
 function Product() {
   const { id = '' } = useParams<{ id: string }>()
   const { product, loading, error } = useProduct(id)
+  const { user } = useAuth()
+  const { addItem } = useCart()
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Mensaje después de agregar; guarda el id para no mostrarlo en otro producto
+  const [aviso, setAviso] = useState<{ id: string; texto: string; ok: boolean } | null>(null)
 
   // Título de la pestaña con el nombre del producto
   useEffect(() => {
@@ -17,10 +25,38 @@ function Product() {
   }, [product])
 
   // Único lugar donde se agrega a la bolsa
-  function handleAdd(talla: string, cantidad: number) {
-    // TODO S3-03: agregar al carrito (users/{uid}/cart/actual) con talla y cantidad
-    void talla
-    void cantidad
+  async function handleAdd(talla: string, cantidad: number) {
+    if (!product) return
+
+    // Sin sesión no hay bolsa: vamos a ingresar y luego volvemos aquí
+    if (!user) {
+      navigate('/ingresar', { state: { from: location } })
+      return
+    }
+
+    try {
+      const agregadas = await addItem(
+        {
+          productId: product.id,
+          nombre: product.nombre,
+          precio: product.precio,
+          imagen: product.imagen,
+          talla,
+          cantidad,
+        },
+        product.stock,
+      )
+      if (agregadas === 0) {
+        setAviso({ id: product.id, texto: 'Ya tienes el máximo de esta talla en tu bolsa', ok: true })
+      } else if (agregadas < cantidad) {
+        setAviso({ id: product.id, texto: `Agregamos ${agregadas}: llegaste al máximo de esta talla`, ok: true })
+      } else {
+        setAviso({ id: product.id, texto: 'Agregado a tu bolsa', ok: true })
+      }
+    } catch (err) {
+      console.error(err)
+      setAviso({ id: product.id, texto: 'No pudimos agregarlo. Inténtalo de nuevo.', ok: false })
+    }
   }
 
   if (loading) {
@@ -68,8 +104,31 @@ function Product() {
     )
   }
 
+  const avisoVisible = aviso !== null && aviso.id === product.id
+
   // key: si cambia el producto, la talla y la cantidad vuelven a empezar
-  return <ProductDetail key={product.id} product={product} onAddToCart={handleAdd} />
+  return (
+    <>
+      <ProductDetail key={product.id} product={product} onAddToCart={handleAdd} />
+      {/* role="status": los lectores de pantalla leen el mensaje cuando aparece */}
+      <div role="status" className="fixed inset-x-4 bottom-4 flex justify-center sm:inset-x-auto sm:right-8">
+        {avisoVisible && (
+          <p
+            className={`flex items-center gap-4 rounded-full px-5 py-3 text-sm font-semibold shadow-lg ${
+              aviso.ok ? 'bg-verde text-main-bg' : 'bg-cat-pants text-verde'
+            }`}
+          >
+            {aviso.texto}
+            {aviso.ok && (
+              <Link to="/carrito" className="rounded-full bg-ambar px-4 py-1.5 text-verde hover:bg-ambar-oscuro">
+                Ver bolsa
+              </Link>
+            )}
+          </p>
+        )}
+      </div>
+    </>
+  )
 }
 
 export default Product
