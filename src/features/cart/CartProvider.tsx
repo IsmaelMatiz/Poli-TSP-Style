@@ -55,6 +55,8 @@ function CartProvider({ children }: CartProviderProps) {
 
   async function guardar(nuevos: CartItem[]) {
     if (!uid) throw new Error('Hay que iniciar sesión para usar la bolsa')
+    // Si la bolsa aún no ha cargado, guardar ahora borraría lo que ya tenía
+    if (!vigente) throw new Error('La bolsa todavía está cargando')
     ultimos.current = nuevos
     await saveCart(uid, nuevos)
   }
