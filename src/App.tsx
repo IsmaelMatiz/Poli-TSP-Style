@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ProductGrid from './components/ProductGrid.tsx'
 import useProducts from './features/catalog/useProducts.ts'
+import SearchBar from './features/search/SearchBar.tsx'
 import type { Genero, Tipo } from './types/product.ts'
 
 // Cuántos productos se ven antes de pulsar "Ver más"
@@ -59,7 +60,9 @@ function App() {
           efectivo cuando te llega.
         </p>
 
-        <div className="mt-6 max-w-xl">{/* buscador: S2-08 */}</div>
+        <div className="mt-6 max-w-xl">
+          <SearchBar />
+        </div>
 
         <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
           {categorias.map((c) => (
