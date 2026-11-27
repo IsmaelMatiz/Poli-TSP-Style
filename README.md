@@ -61,6 +61,30 @@ VITE_FIREBASE_APP_ID=
 
 Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar sin errores.
 
+## Datos de prueba (seed)
+
+Los 10 primeros productos están en `data/products.json` y se cargan a Firestore con `scripts/seed.mjs`. El script usa el `id` de cada producto como id del documento, así que se puede correr varias veces sin duplicar nada.
+
+| Colección | Qué guarda |
+| --- | --- |
+| `products/{id}` | Un producto: `nombre`, `descripcion`, `precio` (COP), `genero` (`hombre`/`mujer`), `tipo` (`camisa`/`pantalon`/`zapatos`), `tallas`, `stock` e `imagen` (URL) |
+| `users/{uid}/cart/actual` | El carrito del usuario, en un único campo `items` |
+| `orders/{id}` | Pedidos (sprint 4) |
+
+Los tipos de TypeScript están en `src/types/product.ts` y `src/types/cart.ts`.
+
+**En el emulador** (no necesita llaves, requiere Java):
+
+```bash
+yarn firebase emulators:exec --only firestore --project poli-tsp-catalogo-virtual "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 yarn seed"
+```
+
+**En producción** (solo Ismael): se necesita la llave de una cuenta de servicio, que se descarga en la consola de Firebase en *Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada*. Guárdala **fuera** del proyecto; nunca se sube a Git.
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/ruta/a/llave.json yarn seed
+```
+
 ## Estructura del proyecto
 
 ```
@@ -75,8 +99,13 @@ src/
 │   ├── cart/          #   Carrito
 │   ├── catalog/       #   Detalle de producto
 │   └── search/        #   Búsqueda y filtros
-└── lib/
-    └── firebase.ts    # Conexión a Firebase (exporta auth y db)
+├── lib/
+│   ├── firebase.ts    # Conexión a Firebase (exporta auth y db)
+│   ├── products.ts    # getProducts() y getProductById(id)
+│   └── format.ts      # formatPrice(): precios en pesos colombianos
+└── types/             # Tipos compartidos: Product y CartItem
+data/products.json     # Productos de prueba para el seed
+scripts/seed.mjs       # Carga los productos en Firestore
 ```
 
 ## Rutas
