@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { signOut } from 'firebase/auth'
 import { auth } from '../lib/firebase.ts'
 import useAuth from '../features/auth/useAuth.ts'
+import useCart from '../features/cart/useCart.ts'
 
 // Opciones de la píldora de navegación (filtro de género del inicio)
 const opcionesGenero = [
@@ -12,6 +13,7 @@ const opcionesGenero = [
 
 function Header() {
   const { user } = useAuth()
+  const { count } = useCart()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [params] = useSearchParams()
@@ -64,9 +66,15 @@ function Header() {
         )}
         <Link
           to="/carrito"
-          className="rounded-full bg-verde px-5 py-2 font-medium text-main-bg hover:opacity-90"
+          aria-label={count > 0 ? `Bolsa, ${count} ${count === 1 ? 'artículo' : 'artículos'}` : 'Bolsa'}
+          className="flex items-center gap-2 rounded-full bg-verde px-5 py-2 font-medium text-main-bg hover:opacity-90"
         >
           Bolsa
+          {count > 0 && (
+            <span className="min-w-6 rounded-full bg-ambar px-1.5 text-center text-xs font-bold leading-6 text-verde">
+              {count}
+            </span>
+          )}
         </Link>
       </div>
     </header>
