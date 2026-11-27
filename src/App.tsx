@@ -50,7 +50,7 @@ function App() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-10">
-      <section className="rounded-[28px] bg-second-bg px-6 py-10 sm:px-10">
+      <section className="rounded-[28px] bg-second-bg px-5 py-8 sm:px-10 sm:py-10">
         <h1 className="max-w-xl font-display text-4xl font-bold leading-tight sm:text-5xl">
           Ropa cómoda para todos los días.
         </h1>
@@ -61,12 +61,12 @@ function App() {
 
         <div className="mt-6 max-w-xl">{/* buscador: S2-08 */}</div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
           {categorias.map((c) => (
             <Link
               key={c.tipo}
               to={enlaceCategoria(c.tipo)}
-              className={`flex h-28 items-end rounded-3xl p-5 font-display text-xl font-semibold ${c.fondo} ${
+              className={`flex h-24 items-end justify-center rounded-3xl px-1 pb-4 font-display text-sm font-semibold sm:h-28 sm:justify-start sm:p-5 sm:text-xl ${c.fondo} ${
                 tipo === c.tipo ? 'ring-2 ring-verde' : 'hover:brightness-95'
               }`}
             >
