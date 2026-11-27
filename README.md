@@ -56,6 +56,8 @@ VITE_FIREBASE_APP_ID=
 | `yarn build` | Revisa los tipos y genera la versión final en `dist/` |
 | `yarn preview` | Sirve la versión de `dist/` para probarla |
 | `yarn lint` | Revisa el código con ESLint |
+| `yarn deploy` | Genera el build y lo publica en Firebase Hosting |
+| `yarn deploy:rules` | Publica las reglas de Firestore |
 
 Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar sin errores.
 
@@ -132,13 +134,37 @@ git push -u origin nombre-de-tu-rama
 
 ## Publicación (Firebase Hosting)
 
-El sitio se publicará en Firebase Hosting con el proyecto `poli-tsp-catalogo-virtual`. Pasos generales:
+El sitio se publica en Firebase Hosting con el proyecto `poli-tsp-catalogo-virtual` (ya configurado en `.firebaserc` y `firebase.json`).
 
-1. `yarn build` genera la carpeta `dist/`.
-2. Firebase publica esa carpeta (`firebase deploy`).
-3. El sitio se configura como aplicación de una sola página: cualquier ruta (por ejemplo `/producto/abc`) debe devolver `index.html`, para que recargar no dé error 404.
+**Dirección del sitio:** https://poli-tsp-catalogo-virtual.web.app
 
-> **Pendiente:** la configuración de Hosting (`firebase.json` y `.firebaserc`) todavía no se ha creado.
+Pasos para publicar:
+
+1. Ten el archivo `.env.local` en la raíz del proyecto. Las variables `VITE_...` se **incrustan en el build**: si falta el archivo, el sitio publicado no podrá conectarse a Firebase.
+2. Inicia sesión en Firebase con una cuenta que tenga acceso al proyecto (solo la primera vez en cada computador):
+
+   ```bash
+   yarn firebase login
+   ```
+
+3. Publica el sitio (genera `dist/` y la sube):
+
+   ```bash
+   yarn deploy
+   ```
+
+4. Si cambiaste `firestore.rules`, publica también las reglas:
+
+   ```bash
+   yarn deploy:rules
+   ```
+
+Cómo está configurado:
+
+- Es una aplicación de una sola página: cualquier ruta (por ejemplo `/producto/abc`) devuelve `index.html`, así que recargar no da error 404.
+- Los archivos de `assets/` (tienen un código en el nombre que cambia en cada build) se guardan en caché un año; `index.html` no se guarda, para que siempre se vea la última versión.
+
+Para probar la versión final en tu computador antes de publicar: `yarn build` y luego `yarn firebase emulators:start --only hosting` (abre http://127.0.0.1:5000).
 
 ## Qué conviene aprender
 
