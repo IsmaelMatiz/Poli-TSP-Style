@@ -58,6 +58,7 @@ VITE_FIREBASE_APP_ID=
 | `yarn lint` | Revisa el código con ESLint |
 | `yarn deploy` | Genera el build y lo publica en Firebase Hosting |
 | `yarn deploy:rules` | Publica las reglas de Firestore |
+| `yarn seed` | Carga los productos de prueba en Firestore (ver "Datos de prueba") |
 
 Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar sin errores.
 
