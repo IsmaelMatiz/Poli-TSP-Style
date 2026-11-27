@@ -1,0 +1,168 @@
+[
+  {
+    "id": "camisa-oxford-blanca",
+    "nombre": "Camisa Oxford blanca",
+    "descripcion": "Camisa de algodón Oxford con cuello clásico y corte regular. Ideal para la oficina o para ocasiones especiales.",
+    "precio": 129900,
+    "genero": "hombre",
+    "tipo": "camisa",
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 18,
+    "imagen": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "camisa-celeste-slim",
+    "nombre": "Camisa celeste slim fit",
+    "descripcion": "Camisa manga larga en tela fresca de color celeste, de corte ajustado. Combina con pantalón chino o de dril.",
+    "precio": 119900,
+    "genero": "hombre",
+    "tipo": "camisa",
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 12,
+    "imagen": "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "pantalon-chino-caqui",
+    "nombre": "Pantalón chino caqui",
+    "descripcion": "Pantalón chino en dril elástico, cómodo para todo el día. Bota recta y bolsillos laterales.",
+    "precio": 139900,
+    "genero": "hombre",
+    "tipo": "pantalon",
+    "tallas": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "stock": 15,
+    "imagen": "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "botas-cuero-cafe",
+    "nombre": "Botas de cuero café",
+    "descripcion": "Botas de cordón en cuero genuino con suela antideslizante. Resistentes y elegantes para el clima de Bogotá.",
+    "precio": 289900,
+    "genero": "hombre",
+    "tipo": "zapatos",
+    "tallas": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "stock": 7,
+    "imagen": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "zapatos-oxford-cuero",
+    "nombre": "Zapatos Oxford de cuero",
+    "descripcion": "Zapatos formales de cuero color miel con acabado brillante. Perfectos para traje o look semiformal.",
+    "precio": 249900,
+    "genero": "hombre",
+    "tipo": "zapatos",
+    "tallas": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "stock": 10,
+    "imagen": "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "camisa-denim-lunares",
+    "nombre": "Camisa denim de lunares",
+    "descripcion": "Camisa en denim liviano con estampado de lunares blancos. Fresca y fácil de combinar.",
+    "precio": 109900,
+    "genero": "mujer",
+    "tipo": "camisa",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 20,
+    "imagen": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "jean-skinny-claro",
+    "nombre": "Jean skinny azul claro",
+    "descripcion": "Jean de tiro alto en denim con elasticidad, de lavado claro. Se ajusta a la figura sin perder comodidad.",
+    "precio": 149900,
+    "genero": "mujer",
+    "tipo": "pantalon",
+    "tallas": [
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
+    ],
+    "stock": 25,
+    "imagen": "https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "jogger-rosa-palo",
+    "nombre": "Jogger rosa palo",
+    "descripcion": "Pantalón jogger en tela suave con pretina elástica y puños en la bota. Para un look casual y cómodo.",
+    "precio": 89900,
+    "genero": "mujer",
+    "tipo": "pantalon",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 0,
+    "imagen": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "tenis-pastel",
+    "nombre": "Tenis colores pastel",
+    "descripcion": "Tenis urbanos de capellada sintética en tonos pastel y suela gruesa. Livianos para caminar todo el día.",
+    "precio": 219900,
+    "genero": "mujer",
+    "tipo": "zapatos",
+    "tallas": [
+      "35",
+      "36",
+      "37",
+      "38",
+      "39"
+    ],
+    "stock": 9,
+    "imagen": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "tacones-florales",
+    "nombre": "Tacones estampado floral",
+    "descripcion": "Tacones de punta con estampado floral y tacón de 9 cm. Para eventos y salidas especiales.",
+    "precio": 179900,
+    "genero": "mujer",
+    "tipo": "zapatos",
+    "tallas": [
+      "35",
+      "36",
+      "37",
+      "38"
+    ],
+    "stock": 4,
+    "imagen": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&q=80&auto=format&fit=crop"
+  }
+]
