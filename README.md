@@ -48,6 +48,24 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 ```
 
+### Probar con los emuladores (sin tocar Firebase real)
+
+Para probar registro, inicio de sesión y Firestore sin crear usuarios ni datos en el proyecto real, se pueden usar los emuladores de Firebase en tu computador (necesitan Java instalado).
+
+1. En una terminal, arranca los emuladores de Authentication y Firestore:
+
+   ```bash
+   yarn emulators
+   ```
+
+   La consola de los emuladores queda en http://127.0.0.1:4000 (ahí se ven los usuarios creados).
+
+2. En tu `.env.local` agrega la línea `VITE_USE_EMULATORS=true` (está comentada en `.env.example`).
+3. En otra terminal, corre `yarn dev`.
+4. (Opcional) Para tener productos en ese Firestore local, con los emuladores andando corre `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 yarn seed`.
+
+Para volver a usar Firebase real, quita esa línea (o ponla en `false`) y reinicia `yarn dev`. Los usuarios del emulador se borran al cerrarlo.
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -59,6 +77,7 @@ VITE_FIREBASE_APP_ID=
 | `yarn deploy` | Genera el build y lo publica en Firebase Hosting |
 | `yarn deploy:rules` | Publica las reglas de Firestore |
 | `yarn seed` | Carga los productos de prueba en Firestore (ver "Datos de prueba") |
+| `yarn emulators` | Arranca los emuladores locales de Authentication y Firestore |
 
 Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar sin errores.
 
@@ -146,6 +165,7 @@ Se usan como clases de Tailwind (`bg-verde`, `text-ambar`, `border-borders`...):
 | `borders` | Bordes |
 | `secondary-color` | Texto secundario |
 | `cat-shirt`, `cat-pants`, `cat-shoes` | Tarjetas de cada categoría |
+| `card-bg` | Fondo de tarjetas y formularios (blanco) |
 
 ## Cómo trabajamos con Git
 

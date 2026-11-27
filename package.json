@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "deploy": "yarn build && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "emulators": "firebase emulators:start --only auth,firestore --project poli-tsp-catalogo-virtual"
   },
   "dependencies": {
     "firebase": "^13.3.0",
