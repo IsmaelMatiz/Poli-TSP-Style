@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CartItem } from '../../types/cart.ts'
 import useAuth from '../auth/useAuth.ts'
 import { listenCart, saveCart } from './cartService.ts'
@@ -22,13 +22,20 @@ function CartProvider({ children }: CartProviderProps) {
   const { user, loading: authLoading } = useAuth()
   const uid = user?.uid ?? null
   const [carrito, setCarrito] = useState<Carrito | null>(null)
+  // Última lista que conocemos (la que llegó o la que acabamos de guardar).
+  // Así, si se hacen clics muy seguidos, cada cambio parte del anterior y no se pierde ninguno.
+  const ultimos = useRef<CartItem[]>([])
 
   useEffect(() => {
+    ultimos.current = []
     if (!uid) return
     // Firestore avisa al inicio y cada vez que cambia el carrito (también en otra pestaña)
     const unsubscribe = listenCart(
       uid,
-      (items) => setCarrito({ uid, items }),
+      (items) => {
+        ultimos.current = items
+        setCarrito({ uid, items })
+      },
       (error) => {
         console.error(error)
         setCarrito({ uid, items: [] })
@@ -48,12 +55,14 @@ function CartProvider({ children }: CartProviderProps) {
 
   async function guardar(nuevos: CartItem[]) {
     if (!uid) throw new Error('Hay que iniciar sesión para usar la bolsa')
+    ultimos.current = nuevos
     await saveCart(uid, nuevos)
   }
 
   async function addItem(item: CartItem, stock?: number) {
     const maximo = stock === undefined ? MAXIMO_POR_LINEA : Math.min(stock, MAXIMO_POR_LINEA)
-    const existente = items.find((i) => esLaLinea(i, item.productId, item.talla))
+    const actuales = ultimos.current
+    const existente = actuales.find((i) => esLaLinea(i, item.productId, item.talla))
     const actual = existente ? existente.cantidad : 0
     const nuevaCantidad = Math.min(actual + item.cantidad, maximo)
     const agregadas = nuevaCantidad - actual
@@ -61,10 +70,10 @@ function CartProvider({ children }: CartProviderProps) {
 
     if (existente) {
       await guardar(
-        items.map((i) => (i === existente ? { ...i, cantidad: nuevaCantidad } : i)),
+        actuales.map((i) => (i === existente ? { ...i, cantidad: nuevaCantidad } : i)),
       )
     } else {
-      await guardar([...items, { ...item, cantidad: nuevaCantidad }])
+      await guardar([...actuales, { ...item, cantidad: nuevaCantidad }])
     }
     return agregadas
   }
@@ -72,12 +81,14 @@ function CartProvider({ children }: CartProviderProps) {
   async function updateQuantity(productId: string, talla: string, cantidad: number) {
     const nuevaCantidad = Math.max(1, Math.min(cantidad, MAXIMO_POR_LINEA))
     await guardar(
-      items.map((i) => (esLaLinea(i, productId, talla) ? { ...i, cantidad: nuevaCantidad } : i)),
+      ultimos.current.map((i) =>
+        esLaLinea(i, productId, talla) ? { ...i, cantidad: nuevaCantidad } : i,
+      ),
     )
   }
 
   async function removeItem(productId: string, talla: string) {
-    await guardar(items.filter((i) => !esLaLinea(i, productId, talla)))
+    await guardar(ultimos.current.filter((i) => !esLaLinea(i, productId, talla)))
   }
 
   async function clear() {
