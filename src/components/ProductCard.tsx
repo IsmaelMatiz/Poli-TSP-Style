@@ -60,7 +60,7 @@ function ProductCard({ product }: ProductCardProps) {
 
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="font-display text-xl font-semibold">{formatPrice(product.precio)}</span>
-          {/* El botón de agregar a la bolsa llega en S3-03; por ahora abre el detalle */}
+          {/* Abre el detalle: allí se elige la talla antes de agregar a la bolsa */}
           {agotado ? (
             <span
               aria-hidden="true"
@@ -71,7 +71,7 @@ function ProductCard({ product }: ProductCardProps) {
           ) : (
             <Link
               to={enlace}
-              aria-label={`Ver ${product.nombre}`}
+              aria-label={`Elegir talla de ${product.nombre}`}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-ambar text-xl font-semibold text-verde hover:bg-ambar-oscuro"
             >
               +
