@@ -79,6 +79,7 @@ function Cart() {
                     <button
                       type="button"
                       onClick={() => eliminar(item)}
+                      aria-label={`Eliminar ${item.nombre}, talla ${item.talla}`}
                       className="mt-2 text-sm font-semibold underline hover:text-ambar-oscuro"
                     >
                       Eliminar
