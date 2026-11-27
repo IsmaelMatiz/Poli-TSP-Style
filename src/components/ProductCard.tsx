@@ -36,12 +36,12 @@ function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-borders bg-card-bg">
-      <Link to={enlace} className={`relative block aspect-square ${fondoTipo[product.tipo]}`}>
+      <Link to={enlace} className={`relative block aspect-[4/5] shrink-0 overflow-hidden ${fondoTipo[product.tipo]}`}>
         <img
           src={product.imagen}
           alt={product.nombre}
           loading="lazy"
-          className={`h-full w-full object-cover ${agotado ? 'opacity-60' : ''}`}
+          className={`absolute inset-0 h-full w-full object-cover ${agotado ? 'opacity-60' : ''}`}
         />
         {agotado && (
           <span className="absolute left-3 top-3 rounded-full bg-verde px-3 py-1 text-xs font-medium text-main-bg">
