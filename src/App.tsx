@@ -88,7 +88,7 @@ function App() {
         )}
 
         {error && (
-          <div className="rounded-3xl border border-borders bg-white p-6 text-center">
+          <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
             <p className="font-medium">{error}</p>
             <p className="mt-1 text-sm text-secondary-color">
               Revisa tu conexión y recarga la página.
@@ -97,7 +97,7 @@ function App() {
         )}
 
         {!loading && !error && filtrados.length === 0 && (
-          <div className="rounded-3xl border border-borders bg-white p-6 text-center">
+          <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
             <p className="font-medium">No hay productos para mostrar.</p>
             <Link to="/" className="mt-2 inline-block text-sm text-secondary-color underline">
               Ver todo el catálogo
@@ -112,7 +112,7 @@ function App() {
               <button
                 type="button"
                 onClick={() => setVerTodoEn(filtroActual)}
-                className="mx-auto rounded-full border border-borders bg-white px-8 py-3 font-medium hover:bg-nav-pill"
+                className="mx-auto rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill"
               >
                 Ver más ({POR_PAGINA} de {filtrados.length})
               </button>

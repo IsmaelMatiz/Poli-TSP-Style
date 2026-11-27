@@ -35,7 +35,7 @@ function ProductCard({ product }: ProductCardProps) {
   else if (quedanPocos) textoStock = `¡Quedan ${product.stock}!`
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-borders bg-white">
+    <article className="flex flex-col overflow-hidden rounded-3xl border border-borders bg-card-bg">
       <Link to={enlace} className={`relative block aspect-square ${fondoTipo[product.tipo]}`}>
         <img
           src={product.imagen}
