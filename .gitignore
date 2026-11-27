@@ -25,3 +25,7 @@ dist-ssr
 
 # Firebase
 .firebase/
+
+# Llaves de cuentas de servicio de Firebase (nunca al repo)
+*-firebase-adminsdk-*.json
+serviceAccount*.json
