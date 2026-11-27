@@ -64,7 +64,9 @@ Para probar registro, inicio de sesión y Firestore sin crear usuarios ni datos 
 3. En otra terminal, corre `yarn dev`.
 4. (Opcional) Para tener productos en ese Firestore local, con los emuladores andando corre `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 yarn seed`.
 
-Para volver a usar Firebase real, quita esa línea (o ponla en `false`) y reinicia `yarn dev`. Los usuarios del emulador se borran al cerrarlo.
+Si el puerto 8080 ya lo usa otro programa en tu computador, cambia el puerto de `firestore` en `firebase.json` (solo en tu copia, sin subir ese cambio) y agrega en tu `.env.local` la línea `VITE_FIRESTORE_EMULATOR_PORT=<puerto>` (también está comentada en `.env.example`). Usa ese mismo puerto en `FIRESTORE_EMULATOR_HOST` al correr el seed. Si no la pones, se usa 8080.
+
+Para volver a usar Firebase real, quita la línea `VITE_USE_EMULATORS=true` (o ponla en `false`) y reinicia `yarn dev`. Los usuarios del emulador se borran al cerrarlo.
 
 ## Comandos
 
