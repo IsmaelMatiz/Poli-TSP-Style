@@ -1,12 +1,9 @@
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ProductGrid from './components/ProductGrid.tsx'
-import useProducts from './features/catalog/useProducts.ts'
+import usePaginatedProducts from './features/catalog/usePaginatedProducts.ts'
+import { POR_PAGINA } from './lib/products.ts'
 import SearchBar from './features/search/SearchBar.tsx'
 import type { Genero, Tipo } from './types/product.ts'
-
-// Cuántos productos se ven antes de pulsar "Ver más"
-const POR_PAGINA = 8
 
 const categorias: { tipo: Tipo; nombre: string; fondo: string }[] = [
   { tipo: 'camisa', nombre: 'Camisas', fondo: 'bg-cat-shirt' },
@@ -24,20 +21,12 @@ function leerTipo(valor: string | null): Tipo | null {
 }
 
 function App() {
-  const { products, loading, error } = useProducts()
   const [params] = useSearchParams()
   const genero = leerGenero(params.get('genero'))
   const tipo = leerTipo(params.get('tipo'))
-
-  // Guardamos para qué filtro se pulsó "Ver más"; si cambia el filtro, vuelven a verse 8.
-  const filtroActual = `${genero ?? 'todo'}-${tipo ?? 'todo'}`
-  const [verTodoEn, setVerTodoEn] = useState<string | null>(null)
-  const verTodo = verTodoEn === filtroActual
-
-  const filtrados = products.filter(
-    (p) => (genero === null || p.genero === genero) && (tipo === null || p.tipo === tipo),
-  )
-  const visibles = verTodo ? filtrados : filtrados.slice(0, POR_PAGINA)
+  // El filtro se hace en Firestore y se trae de a POR_PAGINA productos.
+  const { productos, cargando, cargandoMas, error, hayMas, cargarMas, reintentar } =
+    usePaginatedProducts(genero, tipo)
 
   // Enlace de una categoría: conserva el género elegido y cambia el tipo.
   // Si la categoría ya está activa, el enlace la quita.
@@ -82,7 +71,7 @@ function App() {
       <section className="flex flex-col gap-6">
         <h2 className="font-display text-2xl font-semibold">Lo más nuevo</h2>
 
-        {loading && (
+        {cargando && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: POR_PAGINA }, (_, i) => (
               <div key={i} className="h-96 animate-pulse rounded-3xl bg-nav-pill" />
@@ -90,16 +79,23 @@ function App() {
           </div>
         )}
 
-        {error && (
+        {!cargando && error && productos.length === 0 && (
           <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
             <p className="font-medium">{error}</p>
             <p className="mt-1 text-sm text-secondary-color">
-              Revisa tu conexión y recarga la página.
+              Revisa tu conexión e inténtalo de nuevo.
             </p>
+            <button
+              type="button"
+              onClick={reintentar}
+              className="mt-4 rounded-full border border-borders bg-second-bg px-6 py-2 font-medium hover:bg-nav-pill"
+            >
+              Reintentar
+            </button>
           </div>
         )}
 
-        {!loading && !error && filtrados.length === 0 && (
+        {!cargando && !error && productos.length === 0 && (
           <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
             <p className="font-medium">No hay productos para mostrar.</p>
             <Link to="/" className="mt-2 inline-block text-sm text-secondary-color underline">
@@ -108,17 +104,42 @@ function App() {
           </div>
         )}
 
-        {!loading && !error && filtrados.length > 0 && (
+        {!cargando && productos.length > 0 && (
           <>
-            <ProductGrid products={visibles} />
-            {!verTodo && filtrados.length > POR_PAGINA && (
+            <ProductGrid products={productos} />
+
+            {error ? (
+              // Falló una página siguiente: se conservan las que ya se ven.
+              <div className="mx-auto flex flex-col items-center gap-3 text-center" role="alert">
+                <p className="text-sm text-secondary-color">{error}</p>
+                <button
+                  type="button"
+                  onClick={reintentar}
+                  className="rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill"
+                >
+                  Reintentar
+                </button>
+              </div>
+            ) : hayMas ? (
               <button
                 type="button"
-                onClick={() => setVerTodoEn(filtroActual)}
-                className="mx-auto rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill"
+                onClick={cargarMas}
+                disabled={cargandoMas}
+                aria-busy={cargandoMas}
+                className="mx-auto flex items-center gap-2 rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill disabled:cursor-wait disabled:opacity-60"
               >
-                Ver más ({POR_PAGINA} de {filtrados.length})
+                {cargandoMas && (
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-borders border-t-verde"
+                  />
+                )}
+                {cargandoMas ? 'Cargando…' : 'Cargar más'}
               </button>
+            ) : (
+              <p className="text-center text-sm text-secondary-color">
+                Ya viste todos los productos.
+              </p>
             )}
           </>
         )}
