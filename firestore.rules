@@ -3,52 +3,93 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Seguridad de productos
+    function estaAutenticado() {
+      return request.auth != null;
+    }
+
+    // Texto con largo acotado, para no guardar basura ni textos enormes
+    function esTexto(valor, minimo, maximo) {
+      return valor is string
+        && valor.size() >= minimo
+        && valor.size() <= maximo;
+    }
+
+    // Productos: catálogo público. Solo se permite descontar stock al
+    // comprar (lo hace la transacción del checkout); el resto se edita
+    // desde la consola o el seed con privilegios de administrador.
     match /products/{productId} {
       allow read: if true;
-      allow write: if false;
+
+      allow update: if estaAutenticado()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && request.resource.data.stock < resource.data.stock;
+
+      allow create, delete: if false;
     }
 
-    // Seguridad de carritos
+    // Carrito: un único documento 'actual' por usuario, solo del dueño
     match /users/{uid}/cart/{cartId} {
 
-      function esPropietario() {
-        return request.auth != null
-          && request.auth.uid == uid;
+      function esDueno() {
+        return estaAutenticado() && request.auth.uid == uid;
       }
 
-      allow read: if esPropietario();
+      function carritoValido() {
+        return request.resource.data.keys().hasOnly(['items'])
+          && request.resource.data.keys().hasAll(['items'])
+          && request.resource.data.items is list
+          && request.resource.data.items.size() <= 50;
+      }
 
-      allow create, update: if esPropietario()
-  && request.resource.data.keys().hasOnly(['items'])
-  && request.resource.data.keys().hasAll(['items'])
-  && request.resource.data.items is list;
-
-      allow delete: if esPropietario();
+      allow read, delete: if esDueno() && cartId == 'actual';
+      allow create, update: if esDueno() && cartId == 'actual' && carritoValido();
     }
 
- // Seguridad de pedidos
-match /orders/{orderId} {
+    // Pedidos: el cliente solo los crea y consulta los suyos.
+    // Los cambios de estado se hacen desde la consola (administrador).
+    match /orders/{orderId} {
 
-  function estaAutenticado() {
-    return request.auth != null;
-  }
+      function envioValido(envio) {
+        return envio is map
+          && envio.keys().hasOnly(['nombre', 'telefono', 'direccion', 'barrio', 'indicaciones'])
+          && envio.keys().hasAll(['nombre', 'telefono', 'direccion', 'barrio', 'indicaciones'])
+          && esTexto(envio.nombre, 1, 100)
+          && esTexto(envio.telefono, 7, 20)
+          && esTexto(envio.direccion, 1, 200)
+          && esTexto(envio.barrio, 1, 100)
+          && esTexto(envio.indicaciones, 0, 300);
+      }
 
-  function esPropietario() {
-    return estaAutenticado()
-      && resource.data.usuarioId == request.auth.uid;
-  }
+      function pedidoValido() {
+        let pedido = request.resource.data;
+        let campos = ['usuarioId', 'items', 'total', 'envio', 'metodoPago', 'estado', 'creadoEn'];
+        return pedido.keys().hasOnly(campos)
+          && pedido.keys().hasAll(campos)
+          && pedido.usuarioId == request.auth.uid
+          && pedido.estado == 'pendiente'
+          && pedido.metodoPago == 'contraentrega'
+          // creadoEn debe venir de serverTimestamp(), no del reloj del cliente
+          && pedido.creadoEn == request.time
+          && pedido.items is list
+          && pedido.items.size() >= 1
+          && pedido.items.size() <= 20
+          && pedido.total is number
+          && pedido.total > 0
+          && envioValido(pedido.envio);
+      }
 
-  // El usuario puede consultar sus pedidos
-  allow get: if esPropietario();
+      // get y list exigen ser el dueño: las consultas deben filtrar
+      // con where('usuarioId', '==', uid) o se rechazan completas.
+      allow get, list: if estaAutenticado()
+        && resource.data.usuarioId == request.auth.uid;
 
-  // El usuario puede crear sus propios pedidos
-  allow create: if estaAutenticado()
-    && request.resource.data.keys().hasAll(['usuarioId'])
-    && request.resource.data.usuarioId == request.auth.uid;
+      allow create: if estaAutenticado() && pedidoValido();
 
-  // No permitir consultas generales ni modificaciones
-  allow list, update, delete: if false;
-}
+      allow update, delete: if false;
+    }
+
+    // Cualquier otra ruta queda bloqueada por defecto
   }
 }

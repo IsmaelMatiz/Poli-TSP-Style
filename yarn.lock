@@ -689,6 +689,11 @@
     "@firebase/util" "1.15.3"
     tslib "^2.1.0"
 
+"@firebase/rules-unit-testing@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@firebase/rules-unit-testing/-/rules-unit-testing-6.0.0.tgz#1fb83cf0a759b9c4686014e49fbbf7a18aa84b92"
+  integrity sha512-BsBqAoClN55cj9rVIruzA1vHzxl2WyS2+G/r93hjp7wM0UatlVHblvp5SPLCKylWBFMHWL4/JdFnFnYwrLdJjg==
+
 "@firebase/storage-compat@0.4.6":
   version "0.4.6"
   resolved "https://registry.yarnpkg.com/@firebase/storage-compat/-/storage-compat-0.4.6.tgz#3dd6ecc71dfaca1c813bf33e8e03ef3bc31bab63"
