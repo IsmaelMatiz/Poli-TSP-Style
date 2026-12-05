@@ -72,7 +72,7 @@ function MenuCuenta({ nombre, onSalir }: MenuCuentaProps) {
 }
 
 function Header() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const { count } = useCart()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -131,7 +131,8 @@ function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 text-sm sm:gap-2">
-          {user ? (
+          {/* Mientras se sabe si hay sesión no se muestra "Ingresar" para no parpadear */}
+          {loading ? null : user ? (
             <>
               <span className="hidden max-w-40 truncate px-2 lg:inline">Hola, {nombre}</span>
               <Link to="/mis-pedidos" className={`${enlaceTexto} hidden sm:inline-flex`}>
