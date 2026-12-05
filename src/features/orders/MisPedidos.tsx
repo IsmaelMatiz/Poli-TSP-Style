@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { formatPrice } from '../../lib/format.ts'
+import { formatPrice, numeroPedido } from '../../lib/format.ts'
 import useTitulo from '../../lib/useTitulo.ts'
 import type { EstadoPedido, Order } from '../../types/order.ts'
 import useMisPedidos from './useMisPedidos.ts'
@@ -24,11 +24,6 @@ const MAXIMO_MINIATURAS = 4
 // Recién creado, creadoEn puede venir null por un instante
 function fechaDe(pedido: Order) {
   return pedido.creadoEn ? formatoFecha.format(pedido.creadoEn.toDate()) : 'Hace un momento'
-}
-
-// Los ids automáticos son largos: mostramos solo el inicio
-function numeroCorto(id: string) {
-  return id.slice(0, 8).toUpperCase()
 }
 
 function MisPedidos() {
@@ -114,7 +109,7 @@ function MisPedidos() {
             <li key={pedido.id} className="rounded-3xl border border-borders bg-card-bg p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-lg font-semibold">Pedido #{numeroCorto(pedido.id)}</p>
+                  <p className="font-display text-lg font-semibold">Pedido #{numeroPedido(pedido.id)}</p>
                   <p className="text-sm text-secondary-color">{fechaDe(pedido)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${estado.clases}`}>

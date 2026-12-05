@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { formatPrice } from '../../lib/format.ts'
+import { formatPrice, numeroPedido } from '../../lib/format.ts'
 import useTitulo from '../../lib/useTitulo.ts'
 import type { Order } from '../../types/order.ts'
 import { getPedido } from './orderService.ts'
@@ -64,7 +64,7 @@ function OrderConfirmation() {
         </p>
         <h1 className="mt-4 font-display text-3xl font-semibold">¡Pedido recibido!</h1>
         <p className="mt-2 text-secondary-color">
-          Número de pedido: <span className="font-mono font-semibold text-verde">{pedido.id}</span>
+          Número de pedido: <span className="font-semibold text-verde">#{numeroPedido(pedido.id)}</span>
         </p>
         <p className="mx-auto mt-4 max-w-md rounded-2xl bg-second-bg px-4 py-3 text-sm">
           Te llevaremos el pedido a {pedido.envio.direccion}, {pedido.envio.barrio} (Bogotá).
