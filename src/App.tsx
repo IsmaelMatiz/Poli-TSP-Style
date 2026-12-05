@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ProductGrid from './components/ProductGrid.tsx'
 import useProducts from './features/catalog/useProducts.ts'
+import CategoryChips from './features/search/CategoryChips.tsx'
 import SearchBar from './features/search/SearchBar.tsx'
 import type { Genero, Tipo } from './types/product.ts'
 
@@ -63,6 +64,7 @@ function App() {
         <div className="mt-6 max-w-xl">
           <SearchBar />
         </div>
+        <CategoryChips />
 
         <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
           {categorias.map((c) => (
