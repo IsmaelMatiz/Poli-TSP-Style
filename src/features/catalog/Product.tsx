@@ -59,6 +59,15 @@ function Product() {
     }
   }
 
+  // Compra de este único artículo, sin pasar por la bolsa.
+  // Va en la URL para que el checkout sobreviva a una recarga; si no hay sesión,
+  // ProtectedRoute manda a ingresar y luego vuelve a esta misma dirección.
+  function handleBuyNow(talla: string, cantidad: number) {
+    if (!product) return
+    const params = new URLSearchParams({ producto: product.id, talla, cantidad: String(cantidad) })
+    navigate(`/checkout?${params}`)
+  }
+
   if (loading) {
     return (
       <div aria-busy="true" aria-label="Cargando producto" className="mx-auto w-full max-w-6xl py-4">
@@ -109,7 +118,7 @@ function Product() {
   // key: si cambia el producto, la talla y la cantidad vuelven a empezar
   return (
     <>
-      <ProductDetail key={product.id} product={product} onAddToCart={handleAdd} />
+      <ProductDetail key={product.id} product={product} onAddToCart={handleAdd} onBuyNow={handleBuyNow} />
       {/* role="status": los lectores de pantalla leen el mensaje cuando aparece */}
       <div role="status" className="fixed inset-x-4 bottom-4 flex justify-center sm:inset-x-auto sm:right-8">
         {avisoVisible && (
