@@ -85,7 +85,7 @@ Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar si
 
 ## Datos de prueba (seed)
 
-Los 10 primeros productos están en `data/products.json` y se cargan a Firestore con `scripts/seed.mjs`. El script usa el `id` de cada producto como id del documento, así que se puede correr varias veces sin duplicar nada.
+Los 24 productos de prueba (4 por cada combinación de género y tipo) están en `data/products.json` y se cargan a Firestore con `scripts/seed.mjs`. El script usa el `id` de cada producto como id del documento, así que se puede correr varias veces sin duplicar nada.
 
 | Colección | Qué guarda |
 | --- | --- |

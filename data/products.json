@@ -164,5 +164,238 @@
     ],
     "stock": 4,
     "imagen": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "camisa-franela-cuadros",
+    "nombre": "Camisa de franela a cuadros",
+    "descripcion": "Camisa en franela suave con cuadros amarillos y azul oscuro. Se usa abierta sobre camiseta o abotonada para las tardes frías.",
+    "precio": 99900,
+    "genero": "hombre",
+    "tipo": "camisa",
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 14,
+    "imagen": "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "camisa-lila-manga-larga",
+    "nombre": "Camisa lila manga larga",
+    "descripcion": "Camisa de algodón en tono lila claro con cuello clásico. Va bien con jean para un look casual de oficina.",
+    "precio": 114900,
+    "genero": "hombre",
+    "tipo": "camisa",
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 2,
+    "imagen": "https://images.unsplash.com/photo-1588359348347-9bc6cbbb689e?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "jean-slim-claro-hombre",
+    "nombre": "Jean slim azul claro",
+    "descripcion": "Jean de corte slim en denim elástico con lavado claro y desgastes suaves. Cómodo para el día a día.",
+    "precio": 159900,
+    "genero": "hombre",
+    "tipo": "pantalon",
+    "tallas": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "stock": 16,
+    "imagen": "https://images.unsplash.com/photo-1582552938357-32b906df40cb?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "jean-recto-indigo",
+    "nombre": "Jean recto índigo oscuro",
+    "descripcion": "Jean clásico de bota recta en denim rígido color índigo. Resistente y fácil de combinar con camisa o camiseta.",
+    "precio": 149900,
+    "genero": "hombre",
+    "tipo": "pantalon",
+    "tallas": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "stock": 0,
+    "imagen": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "jogger-negro-franjas",
+    "nombre": "Jogger negro con franjas",
+    "descripcion": "Pantalón jogger en algodón perchado con franjas laterales blancas y puños en la bota. Para entrenar o andar cómodo.",
+    "precio": 94900,
+    "genero": "hombre",
+    "tipo": "pantalon",
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 11,
+    "imagen": "https://images.unsplash.com/photo-1580906853203-f493cea9ff28?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "zapatos-monk-cafe",
+    "nombre": "Zapatos monk de cuero café",
+    "descripcion": "Zapatos formales de cuero café con doble hebilla. Una alternativa elegante al cordón para traje o pantalón de dril.",
+    "precio": 269900,
+    "genero": "hombre",
+    "tipo": "zapatos",
+    "tallas": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "stock": 3,
+    "imagen": "https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "tenis-blancos-cuero",
+    "nombre": "Tenis blancos de cuero",
+    "descripcion": "Tenis de cuero sintético blanco con perforaciones y suela de caucho. Combinan con jean, jogger o pantalón chino.",
+    "precio": 199900,
+    "genero": "hombre",
+    "tipo": "zapatos",
+    "tallas": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "stock": 13,
+    "imagen": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "blusa-marfil-botones",
+    "nombre": "Blusa marfil de botones",
+    "descripcion": "Blusa de tela satinada color marfil con botones al frente y manga larga. Queda bien con falda plisada o pantalón de vestir.",
+    "precio": 99900,
+    "genero": "mujer",
+    "tipo": "camisa",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 8,
+    "imagen": "https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "blusa-rosa-volantes",
+    "nombre": "Blusa rosa con volantes",
+    "descripcion": "Blusa de hombros descubiertos con volantes y mangas abullonadas en tono rosa con puntos. Para salidas y fechas especiales.",
+    "precio": 119900,
+    "genero": "mujer",
+    "tipo": "camisa",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 1,
+    "imagen": "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "blusa-blanca-sin-mangas",
+    "nombre": "Blusa blanca sin mangas",
+    "descripcion": "Blusa básica sin mangas en algodón blanco, de corte holgado. Fresca y fácil de combinar con jean.",
+    "precio": 69900,
+    "genero": "mujer",
+    "tipo": "camisa",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 22,
+    "imagen": "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "pantalon-wide-leg-azul",
+    "nombre": "Pantalón wide leg azul",
+    "descripcion": "Pantalón de bota ancha en tela liviana color azul con pretina elástica y bolsillos. Cómodo y fresco.",
+    "precio": 129900,
+    "genero": "mujer",
+    "tipo": "pantalon",
+    "tallas": [
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
+    ],
+    "stock": 6,
+    "imagen": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "cargo-negro-mujer",
+    "nombre": "Pantalón cargo negro",
+    "descripcion": "Pantalón cargo de tiro alto con bolsillos laterales y cordón en la bota. Ideal para un look urbano.",
+    "precio": 119900,
+    "genero": "mujer",
+    "tipo": "pantalon",
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "stock": 0,
+    "imagen": "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "tacones-azul-noche",
+    "nombre": "Tacones azul noche",
+    "descripcion": "Tacones de punta en gamuza sintética azul oscuro con tacón de 8 cm. Elegantes para la oficina o un evento.",
+    "precio": 189900,
+    "genero": "mujer",
+    "tipo": "zapatos",
+    "tallas": [
+      "35",
+      "36",
+      "37",
+      "38",
+      "39"
+    ],
+    "stock": 5,
+    "imagen": "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": "sandalias-corcho",
+    "nombre": "Sandalias de plataforma de corcho",
+    "descripcion": "Sandalias de dos correas con hebilla y plantilla anatómica de corcho. Cómodas para el fin de semana.",
+    "precio": 159900,
+    "genero": "mujer",
+    "tipo": "zapatos",
+    "tallas": [
+      "35",
+      "36",
+      "37",
+      "38",
+      "39"
+    ],
+    "stock": 2,
+    "imagen": "https://images.unsplash.com/photo-1603487742131-4160ec999306?w=800&q=80&auto=format&fit=crop"
   }
 ]
