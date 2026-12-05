@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 
-// Atajos del inicio: llevan a /buscar con el filtro ya puesto
+// Atajos del inicio: llevan a /buscar con el filtro ya puesto.
+// Se titulan como búsqueda para no confundirlos con las tarjetas de categoría,
+// que filtran la grilla del inicio sin salir de la página.
 const chips = [
   { texto: 'Todo', enlace: '/buscar' },
   { texto: 'Hombre', enlace: '/buscar?genero=hombre' },
@@ -12,13 +14,16 @@ const chips = [
 
 function CategoryChips() {
   return (
-    <nav aria-label="Buscar por categoría" className="mt-4 max-w-xl">
+    <nav aria-labelledby="titulo-atajos" className="mt-4 max-w-xl">
+      <p id="titulo-atajos" className="mb-2 text-sm font-medium text-secondary-color">
+        Ir a la búsqueda:
+      </p>
       <ul className="flex flex-wrap gap-2">
         {chips.map((c) => (
           <li key={c.texto}>
             <Link
               to={c.enlace}
-              className="inline-block rounded-full border border-borders bg-card-bg px-4 py-1.5 text-sm font-medium text-secondary-color hover:border-verde hover:text-verde"
+              className="pildora text-secondary-color hover:text-verde"
             >
               {c.texto}
             </Link>

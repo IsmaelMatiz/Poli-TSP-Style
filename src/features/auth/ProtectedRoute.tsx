@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import Cargando from '../../components/Cargando.tsx'
 import useAuth from './useAuth.ts'
 
 interface ProtectedRouteProps {
@@ -11,7 +12,7 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation()
 
   if (loading) {
-    return <p className="p-8 text-center text-secondary-color">Cargando...</p>
+    return <Cargando texto="Cargando..." />
   }
 
   if (!user) {

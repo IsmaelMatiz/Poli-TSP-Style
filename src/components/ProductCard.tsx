@@ -1,18 +1,7 @@
 import { Link } from 'react-router'
 import { formatPrice } from '../lib/format.ts'
-import type { Genero, Product, Tipo } from '../types/product.ts'
-
-// Textos que se muestran en la etiqueta "Hombre · Camisas"
-const nombreGenero: Record<Genero, string> = {
-  hombre: 'Hombre',
-  mujer: 'Mujer',
-}
-
-const nombreTipo: Record<Tipo, string> = {
-  camisa: 'Camisas',
-  pantalon: 'Pantalones',
-  zapatos: 'Zapatos',
-}
+import { nombreGenero, nombreTipo } from '../lib/categorias.ts'
+import type { Product, Tipo } from '../types/product.ts'
 
 // Color de fondo de la foto según el tipo de producto
 const fondoTipo: Record<Tipo, string> = {
@@ -58,13 +47,13 @@ function ProductCard({ product }: ProductCardProps) {
           {product.nombre}
         </Link>
 
-        <div className="mt-auto flex items-center justify-between pt-3">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <span className="font-display text-xl font-semibold">{formatPrice(product.precio)}</span>
           {/* Abre el detalle: allí se elige la talla antes de agregar a la bolsa */}
           {agotado ? (
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-nav-pill text-xl text-secondary-soft"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-nav-pill text-xl text-secondary-soft"
             >
               +
             </span>
@@ -72,7 +61,7 @@ function ProductCard({ product }: ProductCardProps) {
             <Link
               to={enlace}
               aria-label={`Elegir talla de ${product.nombre}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-ambar text-xl font-semibold text-verde hover:bg-ambar-oscuro"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ambar text-xl font-semibold text-verde hover:bg-ambar-oscuro"
             >
               +
             </Link>

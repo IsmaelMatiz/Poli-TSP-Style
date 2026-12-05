@@ -1,17 +1,20 @@
 import { Link } from 'react-router'
+import Cargando from '../../components/Cargando.tsx'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { CartItem } from '../../types/cart.ts'
 import useProducts from '../catalog/useProducts.ts'
 import { MAXIMO_POR_LINEA } from './CartContext.ts'
 import useCart from './useCart.ts'
 
 const botonCantidad =
-  'flex h-9 w-9 items-center justify-center rounded-full text-lg font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-40'
+  'flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-40'
 
 function Cart() {
   const { items, count, subtotal, loading, updateQuantity, removeItem } = useCart()
   // Los productos traen el stock actual, para no dejar pedir más de lo que hay
   const { products } = useProducts()
+  useTitulo('Tu bolsa')
 
   function maximoDe(item: CartItem) {
     const producto = products.find((p) => p.id === item.productId)
@@ -29,18 +32,15 @@ function Cart() {
   }
 
   if (loading) {
-    return <p className="p-8 text-center text-secondary-color">Cargando tu bolsa...</p>
+    return <Cargando texto="Cargando tu bolsa..." />
   }
 
   if (items.length === 0) {
     return (
-      <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center">
+      <section className="tarjeta-estado">
         <h1 className="font-display text-2xl font-semibold">Tu bolsa está vacía</h1>
-        <p className="mt-2 text-secondary-color">Explora el catálogo y agrega lo que te guste.</p>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90"
-        >
+        <p className="text-secondary-color">Explora el catálogo y agrega lo que te guste.</p>
+        <Link to="/" className="btn-primario mt-4">
           Ver el catálogo
         </Link>
       </section>
@@ -48,10 +48,10 @@ function Cart() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl py-4">
+    <section className="mx-auto w-full max-w-6xl">
       <h1 className="mb-6 font-display text-3xl font-semibold">Tu bolsa ({count})</h1>
 
-      <div className="grid gap-8 md:grid-cols-[1fr_320px]">
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <ul className="flex flex-col gap-4">
           {items.map((item) => {
             const maximo = maximoDe(item)
@@ -59,18 +59,18 @@ function Cart() {
             return (
               <li
                 key={`${item.productId}-${item.talla}`}
-                className="flex gap-4 rounded-3xl border border-borders bg-card-bg p-4"
+                className="flex gap-3 rounded-3xl border border-borders bg-card-bg p-4 sm:gap-4"
               >
                 <Link to={enlace} className="shrink-0">
                   <img
                     src={item.imagen}
                     alt={item.nombre}
-                    className="h-28 w-24 rounded-2xl bg-second-bg object-cover"
+                    className="aspect-[4/5] w-20 rounded-2xl bg-second-bg object-cover sm:w-24"
                   />
                 </Link>
 
-                <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
+                <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <Link to={enlace} className="font-display text-lg font-semibold leading-tight hover:underline">
                       {item.nombre}
                     </Link>
@@ -80,13 +80,13 @@ function Cart() {
                       type="button"
                       onClick={() => eliminar(item)}
                       aria-label={`Eliminar ${item.nombre}, talla ${item.talla}`}
-                      className="mt-2 text-sm font-semibold underline hover:text-ambar-oscuro"
+                      className="-ml-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold underline hover:bg-nav-pill"
                     >
                       Eliminar
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:flex-nowrap sm:items-end">
                     <div
                       role="group"
                       aria-label={`Cantidad de ${item.nombre}, talla ${item.talla}`}
@@ -147,11 +147,11 @@ function Cart() {
 
           <Link
             to="/checkout"
-            className="mt-4 block w-full rounded-full bg-verde px-6 py-3 text-center font-semibold text-main-bg hover:opacity-90"
+            className="btn-accion mt-4 w-full py-3"
           >
             Finalizar compra
           </Link>
-          <Link to="/" className="mt-3 block text-center text-sm font-semibold underline">
+          <Link to="/" className="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold underline">
             Seguir comprando
           </Link>
         </aside>

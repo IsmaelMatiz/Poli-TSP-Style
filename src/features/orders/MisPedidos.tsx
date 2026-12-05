@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { formatPrice } from '../../lib/format.ts'
+import { formatPrice, numeroPedido } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { EstadoPedido, Order } from '../../types/order.ts'
 import useMisPedidos from './useMisPedidos.ts'
 
@@ -25,15 +26,11 @@ function fechaDe(pedido: Order) {
   return pedido.creadoEn ? formatoFecha.format(pedido.creadoEn.toDate()) : 'Hace un momento'
 }
 
-// Los ids automáticos son largos: mostramos solo el inicio
-function numeroCorto(id: string) {
-  return id.slice(0, 8).toUpperCase()
-}
-
 function MisPedidos() {
   const { pedidos, loading, error, reintentar } = useMisPedidos()
   // Ids de los pedidos que tienen el detalle abierto
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set())
+  useTitulo('Mis pedidos')
 
   function alternar(id: string) {
     setAbiertos((actuales) => {
@@ -46,9 +43,9 @@ function MisPedidos() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-3xl py-4" aria-busy="true">
+      <section className="mx-auto w-full max-w-3xl" aria-busy="true">
         <h1 className="mb-6 font-display text-3xl font-semibold">Mis pedidos</h1>
-        <p className="sr-only">Cargando tus pedidos...</p>
+        <p className="sr-only" role="status">Cargando tus pedidos...</p>
         <ul className="flex flex-col gap-4">
           {[0, 1, 2].map((n) => (
             <li key={n} className="animate-pulse rounded-3xl border border-borders bg-card-bg p-5">
@@ -67,14 +64,10 @@ function MisPedidos() {
 
   if (error) {
     return (
-      <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center">
+      <section className="tarjeta-estado">
         <h1 className="font-display text-2xl font-semibold">Mis pedidos</h1>
-        <p role="alert" className="mt-2 text-secondary-color">{error}</p>
-        <button
-          type="button"
-          onClick={reintentar}
-          className="mt-6 rounded-full bg-ambar px-6 py-3 font-semibold text-verde hover:bg-ambar-oscuro"
-        >
+        <p role="alert" className="text-secondary-color">{error}</p>
+        <button type="button" onClick={reintentar} className="btn-primario mt-4">
           Reintentar
         </button>
       </section>
@@ -83,13 +76,10 @@ function MisPedidos() {
 
   if (pedidos.length === 0) {
     return (
-      <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center">
+      <section className="tarjeta-estado">
         <h1 className="font-display text-2xl font-semibold">Aún no tienes pedidos</h1>
-        <p className="mt-2 text-secondary-color">Cuando compres algo, lo verás aquí.</p>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90"
-        >
+        <p className="text-secondary-color">Cuando compres algo, lo verás aquí.</p>
+        <Link to="/" className="btn-primario mt-4">
           Ver el catálogo
         </Link>
       </section>
@@ -97,7 +87,7 @@ function MisPedidos() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl py-4">
+    <section className="mx-auto w-full max-w-3xl">
       <h1 className="mb-6 font-display text-3xl font-semibold">Mis pedidos</h1>
 
       <ul className="flex flex-col gap-4">
@@ -112,7 +102,7 @@ function MisPedidos() {
             <li key={pedido.id} className="rounded-3xl border border-borders bg-card-bg p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-lg font-semibold">Pedido #{numeroCorto(pedido.id)}</p>
+                  <p className="font-display text-lg font-semibold">Pedido #{numeroPedido(pedido.id)}</p>
                   <p className="text-sm text-secondary-color">{fechaDe(pedido)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${estado.clases}`}>
@@ -127,11 +117,11 @@ function MisPedidos() {
                       key={`${item.productId}-${item.talla}`}
                       src={item.imagen}
                       alt={item.nombre}
-                      className="h-14 w-12 rounded-xl bg-second-bg object-cover"
+                      className="aspect-[4/5] w-11 rounded-xl bg-second-bg object-cover sm:w-12"
                     />
                   ))}
                   {sobrantes > 0 && (
-                    <span className="flex h-14 w-12 items-center justify-center rounded-xl bg-nav-pill text-sm font-semibold">
+                    <span className="flex aspect-[4/5] w-11 items-center sm:w-12 justify-center rounded-xl bg-nav-pill text-sm font-semibold">
                       +{sobrantes}
                     </span>
                   )}
@@ -149,7 +139,7 @@ function MisPedidos() {
                 onClick={() => alternar(pedido.id)}
                 aria-expanded={abierto}
                 aria-controls={idDetalle}
-                className="mt-4 text-sm font-semibold underline hover:text-ambar-oscuro"
+                className="-ml-2 mt-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold underline hover:bg-nav-pill"
               >
                 {abierto ? 'Ocultar detalle' : 'Ver detalle'}
               </button>
@@ -163,10 +153,10 @@ function MisPedidos() {
                           <img
                             src={item.imagen}
                             alt={item.nombre}
-                            className="h-20 w-16 rounded-2xl bg-second-bg object-cover"
+                            className="aspect-[4/5] w-16 rounded-2xl bg-second-bg object-cover"
                           />
                         </Link>
-                        <div className="text-sm">
+                        <div className="min-w-0 text-sm">
                           <Link to={`/producto/${item.productId}`} className="font-semibold hover:underline">
                             {item.nombre}
                           </Link>
@@ -180,7 +170,7 @@ function MisPedidos() {
                   </ul>
 
                   <div className="flex flex-col gap-3 text-sm">
-                    <div className="rounded-2xl bg-second-bg px-4 py-3">
+                    <div className="break-words rounded-2xl bg-second-bg px-4 py-3">
                       <h2 className="font-display font-semibold">Envío a Bogotá</h2>
                       <p className="mt-1">{pedido.envio.nombre}</p>
                       <p>{pedido.envio.telefono}</p>

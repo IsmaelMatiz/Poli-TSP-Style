@@ -2,11 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '../../lib/firebase.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import authErrors from './authErrors.ts'
 import fromPath from './fromPath.ts'
-
-const inputClass =
-  'w-full rounded-2xl border border-borders bg-main-bg px-4 py-2.5 outline-none focus:border-verde focus:ring-2 focus:ring-verde/20'
 
 function Login() {
   const navigate = useNavigate()
@@ -16,6 +14,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  useTitulo('Iniciar sesión')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,8 +36,8 @@ function Login() {
   }
 
   return (
-    <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 shadow-sm">
-      <h1 className="text-2xl font-semibold">Iniciar sesión</h1>
+    <section className="mx-auto w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-6 shadow-sm sm:mt-8 sm:p-8">
+      <h1 className="font-display text-2xl font-semibold">Iniciar sesión</h1>
       <p className="mt-1 text-sm text-secondary-color">Ingresa para ver tu bolsa y hacer pedidos.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
@@ -50,7 +49,7 @@ function Login() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
+            className="campo"
           />
         </div>
 
@@ -62,7 +61,7 @@ function Login() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
+            className="campo"
           />
         </div>
 
@@ -75,7 +74,7 @@ function Login() {
         <button
           type="submit"
           disabled={sending}
-          className="rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primario py-3 disabled:cursor-wait"
         >
           {sending ? 'Ingresando...' : 'Ingresar'}
         </button>
@@ -83,7 +82,7 @@ function Login() {
 
       <p className="mt-6 text-center text-sm text-secondary-color">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" state={location.state} className="font-semibold text-verde underline">
+        <Link to="/registro" state={location.state} className="inline-flex min-h-11 items-center font-semibold text-verde underline">
           Crea una aquí
         </Link>
       </p>

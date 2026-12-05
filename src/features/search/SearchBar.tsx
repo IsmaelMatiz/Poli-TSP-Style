@@ -39,11 +39,11 @@ function SearchBar({ valorInicial = '', alBuscar }: SearchBarProps) {
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Busca camisas, jeans, botas…"
-        className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-secondary-soft"
+        className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-secondary-soft"
       />
       <button
         type="submit"
-        className="shrink-0 rounded-full bg-ambar px-6 py-2.5 font-semibold text-verde hover:bg-ambar-oscuro"
+        className="btn-accion shrink-0"
       >
         Buscar
       </button>

@@ -1,20 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { nombreGenero, nombreTipo } from '../../lib/categorias.ts'
 import { formatPrice } from '../../lib/format.ts'
-import type { Genero, Product, Tipo } from '../../types/product.ts'
+import type { Product } from '../../types/product.ts'
 import QuantitySelector from './QuantitySelector.tsx'
 import SizeSelector from './SizeSelector.tsx'
-
-const generoTexto: Record<Genero, string> = {
-  hombre: 'Hombre',
-  mujer: 'Mujer',
-}
-
-const tipoTexto: Record<Tipo, string> = {
-  camisa: 'Camisas',
-  pantalon: 'Pantalones',
-  zapatos: 'Zapatos',
-}
 
 // Nunca se pueden pedir más de 10 unidades de un mismo producto a la vez
 const MAXIMO_POR_PEDIDO = 10
@@ -35,7 +25,7 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
   const puedeAgregar = !agotado && talla !== ''
 
   return (
-    <article className="mx-auto w-full max-w-6xl py-4">
+    <article className="mx-auto w-full max-w-6xl">
       <nav aria-label="Migas de pan" className="mb-6 text-sm text-secondary-color">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
@@ -44,11 +34,20 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
           <li aria-hidden="true">/</li>
           <li>
             <Link to={`/?genero=${product.genero}`} className="hover:text-verde hover:underline">
-              {generoTexto[product.genero]}
+              {nombreGenero[product.genero]}
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-semibold text-verde">{product.nombre}</li>
+          <li>
+            <Link
+              to={`/?genero=${product.genero}&tipo=${product.tipo}`}
+              className="hover:text-verde hover:underline"
+            >
+              {nombreTipo[product.tipo]}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="min-w-0 font-semibold text-verde">{product.nombre}</li>
         </ol>
       </nav>
 
@@ -62,10 +61,10 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
         <div className="flex flex-col gap-6">
           <div>
             <p className="text-sm font-medium uppercase tracking-wide text-secondary-color">
-              {generoTexto[product.genero]} / {tipoTexto[product.tipo]}
+              {nombreGenero[product.genero]} / {nombreTipo[product.tipo]}
             </p>
-            <h1 className="mt-1 font-display text-3xl font-semibold md:text-4xl">{product.nombre}</h1>
-            <p className="mt-3 text-2xl font-semibold">{formatPrice(product.precio)}</p>
+            <h1 className="mt-1 break-words font-display text-3xl font-semibold md:text-4xl">{product.nombre}</h1>
+            <p className="mt-3 font-display text-2xl font-semibold">{formatPrice(product.precio)}</p>
 
             {agotado ? (
               <p className="mt-3 inline-block rounded-full bg-cat-pants px-3 py-1 text-sm font-semibold">
@@ -93,12 +92,13 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
             disabled={agotado}
           />
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {/* En tablet la columna es angosta: los botones van uno sobre otro */}
+          <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
             <button
               type="button"
               disabled={!puedeAgregar}
               onClick={() => onAddToCart(talla, cantidad)}
-              className="flex-1 rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-accion flex-1 py-3"
             >
               Agregar a la bolsa
             </button>
@@ -106,7 +106,7 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
               type="button"
               disabled={!puedeAgregar}
               onClick={() => onBuyNow(talla, cantidad)}
-              className="flex-1 rounded-full border border-verde px-6 py-3 font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-secundario flex-1 py-3"
             >
               Comprar ahora
             </button>

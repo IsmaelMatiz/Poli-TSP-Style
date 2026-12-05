@@ -19,13 +19,7 @@ function SizeSelector({ tallas, selected, onSelect, disabled = false }: SizeSele
               type="button"
               aria-pressed={elegida}
               onClick={() => onSelect(talla)}
-              className={
-                'min-w-12 rounded-full border px-4 py-2 text-sm font-semibold transition ' +
-                (elegida
-                  ? 'border-verde bg-verde text-main-bg'
-                  : 'border-borders bg-card-bg hover:border-verde') +
-                ' disabled:cursor-not-allowed disabled:opacity-50'
-              }
+              className={`pildora min-w-12 font-semibold ${elegida ? 'pildora-activa' : ''}`}
             >
               {talla}
             </button>
