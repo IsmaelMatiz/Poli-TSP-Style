@@ -5,6 +5,7 @@ import type { DatosEnvio, OrderItem } from '../../types/order.ts'
 import useAuth from '../auth/useAuth.ts'
 import useCart from '../cart/useCart.ts'
 import useProduct from '../catalog/useProduct.ts'
+import useProducts from '../catalog/useProducts.ts'
 import { crearPedido, ErrorPedido, MAXIMO_POR_LINEA } from './orderService.ts'
 import { normalizarEnvio, validarEnvio, type ErroresEnvio } from './validarEnvio.ts'
 
@@ -78,10 +79,12 @@ function CompraDirecta({ productId, talla, cantidad }: CompraDirectaProps) {
 
 function CompraBolsa() {
   const { items, loading, clear } = useCart()
+  // El pedido se cobra con el precio actual del producto, no con el que se guardó en la bolsa
+  const { products, loading: cargandoProductos } = useProducts()
   // Al vaciar la bolsa después de comprar, no hay que mandar a la bolsa vacía
   const [creado, setCreado] = useState(false)
 
-  if (loading) return <Cargando />
+  if (loading || cargandoProductos) return <Cargando />
   if (items.length === 0 && !creado) return <Navigate to="/carrito" replace />
 
   async function vaciarBolsa() {
@@ -94,7 +97,14 @@ function CompraBolsa() {
     }
   }
 
-  return <FormularioPedido items={items} alCrear={vaciarBolsa} />
+  const actuales = items.map((item) => {
+    const producto = products.find((p) => p.id === item.productId)
+    return producto
+      ? { ...item, nombre: producto.nombre, precio: producto.precio, imagen: producto.imagen }
+      : item
+  })
+
+  return <FormularioPedido items={actuales} alCrear={vaciarBolsa} />
 }
 
 interface FormularioPedidoProps {
