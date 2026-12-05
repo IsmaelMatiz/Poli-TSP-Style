@@ -55,6 +55,9 @@ function Header() {
             <span className="hidden max-w-40 truncate sm:inline">
               Hola, {user.displayName || user.email}
             </span>
+            <Link to="/mis-pedidos" className="font-semibold hover:underline">
+              Mis pedidos
+            </Link>
             <button type="button" onClick={handleSignOut} className="font-semibold underline">
               Salir
             </button>
