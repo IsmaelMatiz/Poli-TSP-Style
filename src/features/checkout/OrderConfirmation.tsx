@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import Cargando from '../../components/Cargando.tsx'
 import { formatPrice, numeroPedido } from '../../lib/format.ts'
 import useTitulo from '../../lib/useTitulo.ts'
 import type { Order } from '../../types/order.ts'
@@ -10,8 +11,6 @@ interface Resultado {
   pedido: Order | null
   error: string
 }
-
-const tarjeta = 'mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center'
 
 function OrderConfirmation() {
   const { id = '' } = useParams<{ id: string }>()
@@ -36,20 +35,22 @@ function OrderConfirmation() {
   }, [id])
 
   if (resultado === null || resultado.id !== id) {
-    return <p className="p-8 text-center text-secondary-color">Cargando tu pedido...</p>
+    return <Cargando texto="Cargando tu pedido..." />
   }
 
   const { pedido, error } = resultado
   if (!pedido) {
     return (
-      <section className={tarjeta}>
+      <section className="tarjeta-estado">
         <h1 className="font-display text-xl font-semibold">{error || 'Este pedido no existe'}</h1>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90"
-        >
-          Ver el catálogo
-        </Link>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <Link to="/mis-pedidos" className="btn-primario">
+            Mis pedidos
+          </Link>
+          <Link to="/" className="btn-secundario">
+            Ver el catálogo
+          </Link>
+        </div>
       </section>
     )
   }
@@ -57,8 +58,8 @@ function OrderConfirmation() {
   const count = pedido.items.reduce((total, item) => total + item.cantidad, 0)
 
   return (
-    <section className="mx-auto w-full max-w-2xl py-4">
-      <div className="rounded-[28px] border border-borders bg-card-bg p-8 text-center">
+    <section className="mx-auto w-full max-w-2xl">
+      <div className="rounded-[28px] border border-borders bg-card-bg p-6 text-center sm:p-8">
         <p aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-second-bg text-2xl text-verde">
           ✓
         </p>
@@ -66,38 +67,40 @@ function OrderConfirmation() {
         <p className="mt-2 text-secondary-color">
           Número de pedido: <span className="font-semibold text-verde">#{numeroPedido(pedido.id)}</span>
         </p>
-        <p className="mx-auto mt-4 max-w-md rounded-2xl bg-second-bg px-4 py-3 text-sm">
+        <p className="mx-auto mt-4 max-w-md break-words rounded-2xl bg-second-bg px-4 py-3 text-sm">
           Te llevaremos el pedido a {pedido.envio.direccion}, {pedido.envio.barrio} (Bogotá).
           Pagas {formatPrice(pedido.total)} en efectivo cuando lo recibas.
         </p>
       </div>
 
-      <div className="mt-6 rounded-3xl border border-borders bg-card-bg p-6">
+      <div className="mt-6 rounded-3xl border border-borders bg-card-bg p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold">Resumen</h2>
         <ul className="mt-4 flex flex-col gap-3">
           {pedido.items.map((item) => (
             <li key={`${item.productId}-${item.talla}`} className="flex gap-3">
-              <img src={item.imagen} alt="" className="h-16 w-14 shrink-0 rounded-xl bg-second-bg object-cover" />
-              <div className="flex-1 text-sm">
+              <img src={item.imagen} alt="" className="aspect-[4/5] w-14 shrink-0 rounded-xl bg-second-bg object-cover" />
+              <div className="min-w-0 flex-1 text-sm">
                 <p className="font-semibold leading-tight">{item.nombre}</p>
                 <p className="text-secondary-color">
                   Talla {item.talla} · {item.cantidad} × {formatPrice(item.precio)}
                 </p>
               </div>
-              <p className="text-sm font-semibold">{formatPrice(item.precio * item.cantidad)}</p>
+              <p className="shrink-0 text-sm font-semibold">{formatPrice(item.precio * item.cantidad)}</p>
             </li>
           ))}
         </ul>
 
         <dl className="mt-4 flex flex-col gap-2 border-t border-borders pt-4 text-sm">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-4">
             <dt>Recibe</dt>
-            <dd>{pedido.envio.nombre} · {pedido.envio.telefono}</dd>
+            <dd className="min-w-0 text-right">
+              {pedido.envio.nombre} · {pedido.envio.telefono}
+            </dd>
           </div>
           {pedido.envio.indicaciones && (
             <div className="flex justify-between gap-4">
               <dt>Indicaciones</dt>
-              <dd className="text-right">{pedido.envio.indicaciones}</dd>
+              <dd className="min-w-0 break-words text-right">{pedido.envio.indicaciones}</dd>
             </div>
           )}
           <div className="mt-2 flex justify-between border-t border-borders pt-3 text-base font-semibold">
@@ -110,13 +113,13 @@ function OrderConfirmation() {
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link
           to="/"
-          className="flex-1 rounded-full bg-verde px-6 py-3 text-center font-semibold text-main-bg hover:opacity-90"
+          className="btn-primario flex-1 py-3"
         >
           Seguir comprando
         </Link>
         <Link
           to="/mis-pedidos"
-          className="flex-1 rounded-full border border-verde px-6 py-3 text-center font-semibold hover:bg-nav-pill"
+          className="btn-secundario flex-1 py-3"
         >
           Mis pedidos
         </Link>
