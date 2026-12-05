@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import ProductGrid from '../../components/ProductGrid.tsx'
+import ProductGrid, { ProductGridCargando } from '../../components/ProductGrid.tsx'
+import { tituloFiltro } from '../../lib/categorias.ts'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { Genero, Tipo } from '../../types/product.ts'
 import useProducts from '../catalog/useProducts.ts'
 import {
@@ -31,10 +33,7 @@ const opcionesTipo: { valor: Tipo | null; texto: string }[] = [
 ]
 
 function clasePildora(activa: boolean) {
-  return (
-    'rounded-full border px-4 py-1.5 text-sm font-medium transition ' +
-    (activa ? 'border-verde bg-verde text-main-bg' : 'border-borders bg-card-bg hover:border-verde')
-  )
+  return activa ? 'pildora pildora-activa' : 'pildora'
 }
 
 // Un grupo de píldoras donde solo una puede estar elegida
@@ -96,7 +95,7 @@ function FormPrecio({
   }
 
   const claseCampo =
-    'w-full min-w-0 rounded-full border border-borders bg-card-bg px-3 py-1.5 text-sm outline-none focus:border-verde focus:ring-2 focus:ring-verde/20'
+    'min-h-11 w-full min-w-0 rounded-full border border-borders bg-card-bg px-3 text-sm outline-none focus:border-verde focus:ring-2 focus:ring-verde/20'
 
   return (
     <form onSubmit={handleSubmit}>
@@ -127,10 +126,7 @@ function FormPrecio({
             className={claseCampo}
           />
         </div>
-        <button
-          type="submit"
-          className="mt-2 w-full rounded-full border border-borders bg-nav-pill py-1.5 text-sm font-medium hover:border-verde"
-        >
+        <button type="submit" className="btn-secundario mt-2 w-full text-sm">
           Aplicar precio
         </button>
       </fieldset>
@@ -142,21 +138,28 @@ interface PanelProps {
   filtros: Filtros
   tallas: string[]
   abierto: boolean
+  conteo: string
   cambiar: (cambios: Partial<Filtros>) => void
   limpiar: () => void
+  cerrar: () => void
 }
 
-// En escritorio va a la derecha; en celular se abre con el botón "Filtros"
-function FiltersPanel({ filtros, tallas, abierto, cambiar, limpiar }: PanelProps) {
+// En escritorio va a la derecha; en celular y tablet se abre con el botón "Filtros"
+function FiltersPanel({ filtros, tallas, abierto, conteo, cambiar, limpiar, cerrar }: PanelProps) {
   return (
     <aside
       id="panel-filtros"
-      className={`${abierto ? 'flex' : 'hidden'} order-first h-fit flex-col gap-5 rounded-3xl border border-borders bg-card-bg p-6 md:order-none md:flex`}
+      aria-label="Filtros"
+      className={`${abierto ? 'flex' : 'hidden'} order-first h-fit flex-col gap-5 rounded-3xl border border-borders bg-card-bg p-5 sm:p-6 lg:order-none lg:flex`}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-semibold">Afinar búsqueda</h2>
         {contarFiltros(filtros) > 0 && (
-          <button type="button" onClick={limpiar} className="text-sm font-medium underline">
+          <button
+            type="button"
+            onClick={limpiar}
+            className="min-h-11 rounded-full px-2 text-sm font-medium underline hover:bg-nav-pill"
+          >
             Limpiar filtros
           </button>
         )}
@@ -206,15 +209,20 @@ function FiltersPanel({ filtros, tallas, abierto, cambiar, limpiar }: PanelProps
         </fieldset>
       )}
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
         <input
           type="checkbox"
           checked={filtros.disponible}
           onChange={(e) => cambiar({ disponible: e.target.checked })}
-          className="size-4 accent-verde"
+          className="size-5 accent-verde"
         />
         Solo disponibles
       </label>
+
+      {/* En celular el panel tapa los resultados: este botón lo cierra */}
+      <button type="button" onClick={cerrar} className="btn-primario w-full lg:hidden">
+        Ver {conteo}
+      </button>
     </aside>
   )
 }
@@ -241,7 +249,7 @@ function FiltrosActivos({ filtros, cambiar }: Pick<PanelProps, 'filtros' | 'camb
             type="button"
             onClick={() => cambiar(a.quitar)}
             aria-label={`Quitar filtro ${a.texto}`}
-            className="flex items-center gap-1.5 rounded-full bg-nav-pill px-3 py-1 text-sm font-medium hover:bg-second-bg"
+            className="pildora border-transparent bg-nav-pill hover:bg-second-bg"
           >
             {a.texto}
             <span aria-hidden="true">×</span>
@@ -282,6 +290,10 @@ function Browser() {
   // Para el estado vacío: cuántos habría quitando los filtros
   const sinFiltros = filtrarProductos(products, { ...filtrosVacios, q }).length
 
+  // Sin texto buscado, el título dice el género y tipo elegidos
+  const filtro = tituloFiltro(filtros.genero, filtros.tipo)
+  useTitulo(q ? `Buscar «${q}»` : (filtro ?? 'Catálogo'))
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       {/* La key hace que el buscador se reinicie con el nuevo texto si cambia la URL */}
@@ -290,9 +302,9 @@ function Browser() {
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">
-            {q ? `Resultados para «${q}»` : 'Todo el catálogo'}
+        <div className="min-w-0">
+          <h1 className="break-words font-display text-3xl font-semibold">
+            {q ? `Resultados para «${q}»` : (filtro ?? 'Todo el catálogo')}
           </h1>
           {!loading && !error && (
             <p className="mt-1 text-secondary-color" aria-live="polite">
@@ -301,13 +313,13 @@ function Browser() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setPanelAbierto(!panelAbierto)}
             aria-expanded={panelAbierto}
             aria-controls="panel-filtros"
-            className="rounded-full border border-borders bg-card-bg px-4 py-2 text-sm font-medium hover:border-verde md:hidden"
+            className="pildora lg:hidden"
           >
             Filtros{cantidadFiltros > 0 && ` (${cantidadFiltros})`}
           </button>
@@ -318,7 +330,7 @@ function Browser() {
             id="orden"
             value={filtros.orden}
             onChange={(e) => cambiar({ orden: e.target.value as Orden })}
-            className="rounded-full border border-borders bg-card-bg px-4 py-2 text-sm font-medium outline-none focus:border-verde"
+            className="min-h-11 min-w-0 rounded-full border border-borders bg-card-bg px-4 text-sm font-medium outline-none focus:border-verde focus:ring-2 focus:ring-verde/20"
           >
             {ordenes.map((o) => (
               <option key={o.valor} value={o.valor}>
@@ -329,35 +341,30 @@ function Browser() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[1fr_17rem] md:gap-8">
+      <div className="grid gap-6 lg:grid-cols-[1fr_17rem] lg:gap-8">
         <section className="flex min-w-0 flex-col gap-5">
           <FiltrosActivos filtros={filtros} cambiar={cambiar} />
 
-          {loading && (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }, (_, i) => (
-                <div key={i} className="h-96 animate-pulse rounded-3xl bg-nav-pill" />
-              ))}
-            </div>
-          )}
+          {loading && <ProductGridCargando cantidad={6} />}
 
           {error && (
-            <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
-              <p className="font-medium">{error}</p>
-              <p className="mt-1 text-sm text-secondary-color">
-                Revisa tu conexión y recarga la página.
-              </p>
+            <div role="alert" className="tarjeta-estado mt-0">
+              <p className="font-display text-xl font-semibold">{error}</p>
+              <p className="text-sm text-secondary-color">Revisa tu conexión e inténtalo de nuevo.</p>
+              <button type="button" onClick={() => window.location.reload()} className="btn-primario mt-4">
+                Reintentar
+              </button>
             </div>
           )}
 
           {!loading && !error && resultados.length === 0 && (
-            <div className="rounded-3xl border border-borders bg-card-bg p-8 text-center">
+            <div className="tarjeta-estado mt-0 max-w-none">
               <p className="font-display text-xl font-semibold">
                 {q === '' || (cantidadFiltros > 0 && sinFiltros > 0)
                   ? 'Ningún producto cumple estos filtros'
                   : `No encontramos productos para «${q}»`}
               </p>
-              <ul className="mt-3 text-sm text-secondary-color">
+              <ul className="text-sm text-secondary-color">
                 {cantidadFiltros > 0 && sinFiltros > 0 && (
                   <li>
                     {sinFiltros === 1 ? 'Hay 1 producto' : `Hay ${sinFiltros} productos`}
@@ -372,20 +379,13 @@ function Browser() {
                   </>
                 )}
               </ul>
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {cantidadFiltros > 0 && (
-                  <button
-                    type="button"
-                    onClick={limpiar}
-                    className="rounded-full bg-ambar px-6 py-2.5 font-semibold text-verde hover:bg-ambar-oscuro"
-                  >
+                  <button type="button" onClick={limpiar} className="btn-primario">
                     Limpiar filtros
                   </button>
                 )}
-                <Link
-                  to="/buscar"
-                  className="rounded-full bg-verde px-6 py-2.5 font-medium text-main-bg hover:opacity-90"
-                >
+                <Link to="/buscar" className="btn-secundario">
                   Ver todo el catálogo
                 </Link>
               </div>
@@ -399,8 +399,10 @@ function Browser() {
           filtros={filtros}
           tallas={tallas}
           abierto={panelAbierto}
+          conteo={conteo}
           cambiar={cambiar}
           limpiar={limpiar}
+          cerrar={() => setPanelAbierto(false)}
         />
       </div>
     </div>
