@@ -18,9 +18,11 @@ export const db = getFirestore(app)
 
 // Con VITE_USE_EMULATORS=true en .env.local se usan los emuladores locales
 // (yarn emulators) en vez del proyecto real de Firebase.
-// Si el puerto 8080 está ocupado, VITE_FIRESTORE_EMULATOR_PORT permite cambiarlo.
+// Si los puertos 8080 o 9099 están ocupados, VITE_FIRESTORE_EMULATOR_PORT y
+// VITE_AUTH_EMULATOR_PORT permiten cambiarlos.
 if (import.meta.env.VITE_USE_EMULATORS === 'true') {
   const firestorePort = Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT) || 8080
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const authPort = Number(import.meta.env.VITE_AUTH_EMULATOR_PORT) || 9099
+  connectAuthEmulator(auth, `http://127.0.0.1:${authPort}`, { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', firestorePort)
 }
