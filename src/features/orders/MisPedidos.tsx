@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { EstadoPedido, Order } from '../../types/order.ts'
 import useMisPedidos from './useMisPedidos.ts'
 
@@ -34,6 +35,7 @@ function MisPedidos() {
   const { pedidos, loading, error, reintentar } = useMisPedidos()
   // Ids de los pedidos que tienen el detalle abierto
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set())
+  useTitulo('Mis pedidos')
 
   function alternar(id: string) {
     setAbiertos((actuales) => {

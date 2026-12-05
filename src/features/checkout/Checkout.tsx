@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { DatosEnvio, OrderItem } from '../../types/order.ts'
 import useAuth from '../auth/useAuth.ts'
 import useCart from '../cart/useCart.ts'
@@ -26,12 +27,7 @@ function Checkout() {
   const [params] = useSearchParams()
   const producto = params.get('producto')
 
-  useEffect(() => {
-    document.title = 'Finalizar compra · PoliStyle'
-    return () => {
-      document.title = 'PoliStyle'
-    }
-  }, [])
+  useTitulo('Finalizar compra')
 
   if (producto) {
     return (

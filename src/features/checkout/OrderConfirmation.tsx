@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { Order } from '../../types/order.ts'
 import { getPedido } from './orderService.ts'
 
@@ -16,12 +17,7 @@ function OrderConfirmation() {
   const { id = '' } = useParams<{ id: string }>()
   const [resultado, setResultado] = useState<Resultado | null>(null)
 
-  useEffect(() => {
-    document.title = 'Tu pedido · PoliStyle'
-    return () => {
-      document.title = 'PoliStyle'
-    }
-  }, [])
+  useTitulo('Tu pedido')
 
   useEffect(() => {
     let vigente = true

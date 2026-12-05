@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import useTitulo from '../../lib/useTitulo.ts'
 import useAuth from '../auth/useAuth.ts'
 import useCart from '../cart/useCart.ts'
 import ProductDetail from './ProductDetail.tsx'
@@ -16,13 +17,10 @@ function Product() {
   const [aviso, setAviso] = useState<{ id: string; texto: string; ok: boolean } | null>(null)
 
   // Título de la pestaña con el nombre del producto
-  useEffect(() => {
-    if (!product) return
-    document.title = `${product.nombre} · PoliStyle`
-    return () => {
-      document.title = 'PoliStyle'
-    }
-  }, [product])
+  let titulo: string | null = null
+  if (product) titulo = product.nombre
+  else if (!loading) titulo = error ? 'Producto' : 'Producto no encontrado'
+  useTitulo(titulo)
 
   // Único lugar donde se agrega a la bolsa
   async function handleAdd(talla: string, cantidad: number) {

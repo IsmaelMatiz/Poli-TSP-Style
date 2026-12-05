@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { formatPrice } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import type { CartItem } from '../../types/cart.ts'
 import useProducts from '../catalog/useProducts.ts'
 import { MAXIMO_POR_LINEA } from './CartContext.ts'
@@ -12,6 +13,7 @@ function Cart() {
   const { items, count, subtotal, loading, updateQuantity, removeItem } = useCart()
   // Los productos traen el stock actual, para no dejar pedir más de lo que hay
   const { products } = useProducts()
+  useTitulo('Tu bolsa')
 
   function maximoDe(item: CartItem) {
     const producto = products.find((p) => p.id === item.productId)

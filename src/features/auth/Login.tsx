@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '../../lib/firebase.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import authErrors from './authErrors.ts'
 import fromPath from './fromPath.ts'
 
@@ -16,6 +17,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  useTitulo('Iniciar sesión')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth'
 import { auth } from '../../lib/firebase.ts'
+import useTitulo from '../../lib/useTitulo.ts'
 import authErrors from './authErrors.ts'
 import fromPath from './fromPath.ts'
 
@@ -21,6 +22,7 @@ function Register() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  useTitulo('Crear cuenta')
 
   function validate() {
     if (name.trim() === '' || email.trim() === '' || password === '' || confirm === '') {
