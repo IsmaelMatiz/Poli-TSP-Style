@@ -38,3 +38,15 @@ await lote.commit()
 
 const destino = usaEmulador ? `emulador (${process.env.FIRESTORE_EMULATOR_HOST})` : `proyecto ${PROJECT_ID}`
 console.log(`Se cargaron ${productos.length} productos en ${destino}.`)
+
+// Resumen para revisar de un vistazo que el catálogo quedó balanceado.
+const conteo = {}
+for (const { genero, tipo } of productos) {
+  const clave = `${genero} / ${tipo}`
+  conteo[clave] = (conteo[clave] ?? 0) + 1
+}
+for (const [clave, cantidad] of Object.entries(conteo).sort()) {
+  console.log(`  ${clave}: ${cantidad}`)
+}
+const agotados = productos.filter((producto) => producto.stock === 0).map((producto) => producto.id)
+console.log(`  Agotados: ${agotados.length ? agotados.join(', ') : 'ninguno'}`)
