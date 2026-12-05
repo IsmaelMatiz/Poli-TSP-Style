@@ -191,7 +191,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
     <section className="mx-auto w-full max-w-6xl">
       <h1 className="mb-6 font-display text-3xl font-semibold">Finalizar compra</h1>
 
-      <div className="grid gap-8 md:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <form
           id="form-pedido"
           onSubmit={handleSubmit}

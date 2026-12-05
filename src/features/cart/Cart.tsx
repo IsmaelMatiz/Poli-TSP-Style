@@ -51,7 +51,7 @@ function Cart() {
     <section className="mx-auto w-full max-w-6xl">
       <h1 className="mb-6 font-display text-3xl font-semibold">Tu bolsa ({count})</h1>
 
-      <div className="grid gap-8 md:grid-cols-[1fr_320px]">
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <ul className="flex flex-col gap-4">
           {items.map((item) => {
             const maximo = maximoDe(item)
