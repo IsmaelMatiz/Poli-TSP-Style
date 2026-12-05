@@ -279,6 +279,8 @@ function Browser() {
 
   const resultados = filtrarProductos(products, filtros)
   const conteo = resultados.length === 1 ? '1 producto' : `${resultados.length} productos`
+  // Para el estado vacío: cuántos habría quitando los filtros
+  const sinFiltros = filtrarProductos(products, { ...filtrosVacios, q }).length
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -351,11 +353,19 @@ function Browser() {
           {!loading && !error && resultados.length === 0 && (
             <div className="rounded-3xl border border-borders bg-card-bg p-8 text-center">
               <p className="font-display text-xl font-semibold">
-                {q ? `No encontramos productos para «${q}»` : 'Ningún producto cumple estos filtros'}
+                {q === '' || (cantidadFiltros > 0 && sinFiltros > 0)
+                  ? 'Ningún producto cumple estos filtros'
+                  : `No encontramos productos para «${q}»`}
               </p>
               <ul className="mt-3 text-sm text-secondary-color">
-                {cantidadFiltros > 0 && <li>Quita algún filtro o amplía el rango de precio.</li>}
-                {q && (
+                {cantidadFiltros > 0 && sinFiltros > 0 && (
+                  <li>
+                    {sinFiltros === 1 ? 'Hay 1 producto' : `Hay ${sinFiltros} productos`}
+                    {q ? ` para «${q}»` : ''} sin filtros. Quita alguno o amplía el rango de
+                    precio.
+                  </li>
+                )}
+                {q && sinFiltros === 0 && (
                   <>
                     <li>Revisa cómo lo escribiste.</li>
                     <li>Prueba con una palabra más general, como «camisa» o «zapatos».</li>
