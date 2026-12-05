@@ -145,15 +145,12 @@ function Cart() {
             Pago contra entrega en efectivo: pagas cuando recibes el pedido.
           </p>
 
-          {/* El checkout llega en S4-05 */}
-          <button
-            type="button"
-            disabled
-            title="Disponible pronto"
-            className="mt-4 w-full cursor-not-allowed rounded-full bg-verde px-6 py-3 font-semibold text-main-bg opacity-50"
+          <Link
+            to="/checkout"
+            className="mt-4 block w-full rounded-full bg-verde px-6 py-3 text-center font-semibold text-main-bg hover:opacity-90"
           >
             Finalizar compra
-          </button>
+          </Link>
           <Link to="/" className="mt-3 block text-center text-sm font-semibold underline">
             Seguir comprando
           </Link>

@@ -22,9 +22,10 @@ const MAXIMO_POR_PEDIDO = 10
 interface ProductDetailProps {
   product: Product
   onAddToCart: (talla: string, cantidad: number) => void
+  onBuyNow: (talla: string, cantidad: number) => void
 }
 
-function ProductDetail({ product, onAddToCart }: ProductDetailProps) {
+function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
   const [talla, setTalla] = useState('')
   const [cantidad, setCantidad] = useState(1)
 
@@ -103,15 +104,15 @@ function ProductDetail({ product, onAddToCart }: ProductDetailProps) {
             </button>
             <button
               type="button"
-              disabled
-              title="Disponible pronto"
-              className="flex-1 cursor-not-allowed rounded-full border border-verde px-6 py-3 font-semibold opacity-50"
+              disabled={!puedeAgregar}
+              onClick={() => onBuyNow(talla, cantidad)}
+              className="flex-1 rounded-full border border-verde px-6 py-3 font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-50"
             >
               Comprar ahora
             </button>
           </div>
           {!agotado && talla === '' && (
-            <p className="-mt-3 text-sm text-secondary-color">Elige una talla para agregarlo a la bolsa.</p>
+            <p className="-mt-3 text-sm text-secondary-color">Elige una talla para agregarlo a la bolsa o comprarlo.</p>
           )}
 
           <p className="rounded-2xl bg-second-bg px-4 py-3 text-sm">
