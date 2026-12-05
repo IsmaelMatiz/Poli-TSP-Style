@@ -92,7 +92,8 @@ function ProductDetail({ product, onAddToCart, onBuyNow }: ProductDetailProps) {
             disabled={agotado}
           />
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {/* En tablet la columna es angosta: los botones van uno sobre otro */}
+          <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
             <button
               type="button"
               disabled={!puedeAgregar}
