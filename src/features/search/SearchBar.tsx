@@ -4,15 +4,21 @@ import { useNavigate } from 'react-router'
 interface SearchBarProps {
   // Texto con el que empieza el campo (en /buscar es lo que ya se buscó)
   valorInicial?: string
+  // En /buscar se pasa para buscar sin perder los filtros elegidos (y permite texto vacío)
+  alBuscar?: (texto: string) => void
 }
 
-function SearchBar({ valorInicial = '' }: SearchBarProps) {
+function SearchBar({ valorInicial = '', alBuscar }: SearchBarProps) {
   const navigate = useNavigate()
   const [texto, setTexto] = useState(valorInicial)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const busqueda = texto.trim()
+    if (alBuscar) {
+      alBuscar(busqueda)
+      return
+    }
     // Si no escribió nada, no hacemos nada
     if (busqueda === '') return
     navigate(`/buscar?${new URLSearchParams({ q: busqueda })}`)
