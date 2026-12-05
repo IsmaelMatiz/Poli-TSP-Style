@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import Cargando from '../../components/Cargando.tsx'
+import { formatPrice, numeroPedido } from '../../lib/format.ts'
+import useTitulo from '../../lib/useTitulo.ts'
+import type { Order } from '../../types/order.ts'
+import { getPedido } from './orderService.ts'
+
+interface Resultado {
+  id: string // id del pedido al que corresponde este resultado
+  pedido: Order | null
+  error: string
+}
+
+function OrderConfirmation() {
+  const { id = '' } = useParams<{ id: string }>()
+  const [resultado, setResultado] = useState<Resultado | null>(null)
+
+  useTitulo('Tu pedido')
+
+  useEffect(() => {
+    let vigente = true
+    getPedido(id)
+      .then((pedido) => {
+        if (vigente) setResultado({ id, pedido, error: '' })
+      })
+      .catch((err: unknown) => {
+        console.error(err)
+        // Las reglas niegan leer pedidos ajenos: se ve igual que uno que no existe
+        if (vigente) setResultado({ id, pedido: null, error: 'No pudimos cargar este pedido.' })
+      })
+    return () => {
+      vigente = false
+    }
+  }, [id])
+
+  if (resultado === null || resultado.id !== id) {
+    return <Cargando texto="Cargando tu pedido..." />
+  }
+
+  const { pedido, error } = resultado
+  if (!pedido) {
+    return (
+      <section className="tarjeta-estado">
+        <h1 className="font-display text-xl font-semibold">{error || 'Este pedido no existe'}</h1>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <Link to="/mis-pedidos" className="btn-primario">
+            Mis pedidos
+          </Link>
+          <Link to="/" className="btn-secundario">
+            Ver el catálogo
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  const count = pedido.items.reduce((total, item) => total + item.cantidad, 0)
+
+  return (
+    <section className="mx-auto w-full max-w-2xl">
+      <div className="rounded-[28px] border border-borders bg-card-bg p-6 text-center sm:p-8">
+        <p aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-second-bg text-2xl text-verde">
+          ✓
+        </p>
+        <h1 className="mt-4 font-display text-3xl font-semibold">¡Pedido recibido!</h1>
+        <p className="mt-2 text-secondary-color">
+          Número de pedido: <span className="font-semibold text-verde">#{numeroPedido(pedido.id)}</span>
+        </p>
+        <p className="mx-auto mt-4 max-w-md break-words rounded-2xl bg-second-bg px-4 py-3 text-sm">
+          Te llevaremos el pedido a {pedido.envio.direccion}, {pedido.envio.barrio} (Bogotá).
+          Pagas {formatPrice(pedido.total)} en efectivo cuando lo recibas.
+        </p>
+      </div>
+
+      <div className="mt-6 rounded-3xl border border-borders bg-card-bg p-5 sm:p-6">
+        <h2 className="font-display text-xl font-semibold">Resumen</h2>
+        <ul className="mt-4 flex flex-col gap-3">
+          {pedido.items.map((item) => (
+            <li key={`${item.productId}-${item.talla}`} className="flex gap-3">
+              <img src={item.imagen} alt="" className="aspect-[4/5] w-14 shrink-0 rounded-xl bg-second-bg object-cover" />
+              <div className="min-w-0 flex-1 text-sm">
+                <p className="font-semibold leading-tight">{item.nombre}</p>
+                <p className="text-secondary-color">
+                  Talla {item.talla} · {item.cantidad} × {formatPrice(item.precio)}
+                </p>
+              </div>
+              <p className="shrink-0 text-sm font-semibold">{formatPrice(item.precio * item.cantidad)}</p>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="mt-4 flex flex-col gap-2 border-t border-borders pt-4 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt>Recibe</dt>
+            <dd className="min-w-0 text-right">
+              {pedido.envio.nombre} · {pedido.envio.telefono}
+            </dd>
+          </div>
+          {pedido.envio.indicaciones && (
+            <div className="flex justify-between gap-4">
+              <dt>Indicaciones</dt>
+              <dd className="min-w-0 break-words text-right">{pedido.envio.indicaciones}</dd>
+            </div>
+          )}
+          <div className="mt-2 flex justify-between border-t border-borders pt-3 text-base font-semibold">
+            <dt>Total ({count} {count === 1 ? 'artículo' : 'artículos'})</dt>
+            <dd className="font-display text-xl">{formatPrice(pedido.total)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Link
+          to="/"
+          className="btn-primario flex-1 py-3"
+        >
+          Seguir comprando
+        </Link>
+        <Link
+          to="/mis-pedidos"
+          className="btn-secundario flex-1 py-3"
+        >
+          Mis pedidos
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+export default OrderConfirmation

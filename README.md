@@ -48,6 +48,26 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 ```
 
+### Probar con los emuladores (sin tocar Firebase real)
+
+Para probar registro, inicio de sesión y Firestore sin crear usuarios ni datos en el proyecto real, se pueden usar los emuladores de Firebase en tu computador (necesitan Java instalado).
+
+1. En una terminal, arranca los emuladores de Authentication y Firestore:
+
+   ```bash
+   yarn emulators
+   ```
+
+   La consola de los emuladores queda en http://127.0.0.1:4000 (ahí se ven los usuarios creados).
+
+2. En tu `.env.local` agrega la línea `VITE_USE_EMULATORS=true` (está comentada en `.env.example`).
+3. En otra terminal, corre `yarn dev`.
+4. (Opcional) Para tener productos en ese Firestore local, con los emuladores andando corre `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 yarn seed`.
+
+Si el puerto 8080 ya lo usa otro programa en tu computador, cambia el puerto de `firestore` en `firebase.json` (solo en tu copia, sin subir ese cambio) y agrega en tu `.env.local` la línea `VITE_FIRESTORE_EMULATOR_PORT=<puerto>` (también está comentada en `.env.example`). Usa ese mismo puerto en `FIRESTORE_EMULATOR_HOST` al correr el seed. Si no la pones, se usa 8080. Lo mismo para el emulador de Auth: cambia el puerto de `auth` y usa `VITE_AUTH_EMULATOR_PORT=<puerto>` (por defecto 9099).
+
+Para volver a usar Firebase real, quita la línea `VITE_USE_EMULATORS=true` (o ponla en `false`) y reinicia `yarn dev`. Los usuarios del emulador se borran al cerrarlo.
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -56,8 +76,36 @@ VITE_FIREBASE_APP_ID=
 | `yarn build` | Revisa los tipos y genera la versión final en `dist/` |
 | `yarn preview` | Sirve la versión de `dist/` para probarla |
 | `yarn lint` | Revisa el código con ESLint |
+| `yarn deploy` | Genera el build y lo publica en Firebase Hosting |
+| `yarn deploy:rules` | Publica las reglas de Firestore |
+| `yarn seed` | Carga los productos de prueba en Firestore (ver "Datos de prueba") |
+| `yarn emulators` | Arranca los emuladores locales de Authentication y Firestore |
 
 Antes de subir cambios, corre `yarn lint` y `yarn build`: los dos deben pasar sin errores.
+
+## Datos de prueba (seed)
+
+Los 24 productos de prueba (4 por cada combinación de género y tipo) están en `data/products.json` y se cargan a Firestore con `scripts/seed.mjs`. El script usa el `id` de cada producto como id del documento, así que se puede correr varias veces sin duplicar nada.
+
+| Colección | Qué guarda |
+| --- | --- |
+| `products/{id}` | Un producto: `nombre`, `descripcion`, `precio` (COP), `genero` (`hombre`/`mujer`), `tipo` (`camisa`/`pantalon`/`zapatos`), `tallas`, `stock` e `imagen` (URL) |
+| `users/{uid}/cart/actual` | El carrito del usuario, en un único campo `items` |
+| `orders/{id}` | Pedidos (sprint 4) |
+
+Los tipos de TypeScript están en `src/types/product.ts` y `src/types/cart.ts`.
+
+**En el emulador** (no necesita llaves, requiere Java):
+
+```bash
+yarn firebase emulators:exec --only firestore --project poli-tsp-catalogo-virtual "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 yarn seed"
+```
+
+**En producción** (solo Ismael): se necesita la llave de una cuenta de servicio, que se descarga en la consola de Firebase en *Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada*. Guárdala **fuera** del proyecto; nunca se sube a Git.
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/ruta/a/llave.json yarn seed
+```
 
 ## Estructura del proyecto
 
@@ -73,8 +121,13 @@ src/
 │   ├── cart/          #   Carrito
 │   ├── catalog/       #   Detalle de producto
 │   └── search/        #   Búsqueda y filtros
-└── lib/
-    └── firebase.ts    # Conexión a Firebase (exporta auth y db)
+├── lib/
+│   ├── firebase.ts    # Conexión a Firebase (exporta auth y db)
+│   ├── products.ts    # getProducts() y getProductById(id)
+│   └── format.ts      # formatPrice(): precios en pesos colombianos
+└── types/             # Tipos compartidos: Product y CartItem
+data/products.json     # Productos de prueba para el seed
+scripts/seed.mjs       # Carga los productos en Firestore
 ```
 
 ## Rutas
@@ -114,6 +167,7 @@ Se usan como clases de Tailwind (`bg-verde`, `text-ambar`, `border-borders`...):
 | `borders` | Bordes |
 | `secondary-color` | Texto secundario |
 | `cat-shirt`, `cat-pants`, `cat-shoes` | Tarjetas de cada categoría |
+| `card-bg` | Fondo de tarjetas y formularios (blanco) |
 
 ## Cómo trabajamos con Git
 
@@ -132,13 +186,37 @@ git push -u origin nombre-de-tu-rama
 
 ## Publicación (Firebase Hosting)
 
-El sitio se publicará en Firebase Hosting con el proyecto `poli-tsp-catalogo-virtual`. Pasos generales:
+El sitio se publica en Firebase Hosting con el proyecto `poli-tsp-catalogo-virtual` (ya configurado en `.firebaserc` y `firebase.json`).
 
-1. `yarn build` genera la carpeta `dist/`.
-2. Firebase publica esa carpeta (`firebase deploy`).
-3. El sitio se configura como aplicación de una sola página: cualquier ruta (por ejemplo `/producto/abc`) debe devolver `index.html`, para que recargar no dé error 404.
+**Dirección del sitio:** https://poli-tsp-catalogo-virtual.web.app
 
-> **Pendiente:** la configuración de Hosting (`firebase.json` y `.firebaserc`) todavía no se ha creado.
+Pasos para publicar:
+
+1. Ten el archivo `.env.local` en la raíz del proyecto. Las variables `VITE_...` se **incrustan en el build**: si falta el archivo, el sitio publicado no podrá conectarse a Firebase.
+2. Inicia sesión en Firebase con una cuenta que tenga acceso al proyecto (solo la primera vez en cada computador):
+
+   ```bash
+   yarn firebase login
+   ```
+
+3. Publica el sitio (genera `dist/` y la sube):
+
+   ```bash
+   yarn deploy
+   ```
+
+4. Si cambiaste `firestore.rules`, publica también las reglas:
+
+   ```bash
+   yarn deploy:rules
+   ```
+
+Cómo está configurado:
+
+- Es una aplicación de una sola página: cualquier ruta (por ejemplo `/producto/abc`) devuelve `index.html`, así que recargar no da error 404.
+- Los archivos de `assets/` (tienen un código en el nombre que cambia en cada build) se guardan en caché un año; `index.html` no se guarda, para que siempre se vea la última versión.
+
+Para probar la versión final en tu computador antes de publicar: `yarn build` y luego `yarn firebase emulators:start --only hosting` (abre http://127.0.0.1:5000).
 
 ## Qué conviene aprender
 
