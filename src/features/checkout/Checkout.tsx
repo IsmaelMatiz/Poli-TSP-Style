@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import Cargando from '../../components/Cargando.tsx'
 import { formatPrice } from '../../lib/format.ts'
 import useTitulo from '../../lib/useTitulo.ts'
 import type { DatosEnvio, OrderItem } from '../../types/order.ts'
@@ -10,13 +11,10 @@ import useProducts from '../catalog/useProducts.ts'
 import { crearPedido, ErrorPedido, MAXIMO_POR_LINEA } from './orderService.ts'
 import { normalizarEnvio, validarEnvio, type ErroresEnvio } from './validarEnvio.ts'
 
-const inputClass =
-  'w-full rounded-2xl border border-borders bg-main-bg px-4 py-2.5 outline-none focus:border-verde focus:ring-2 focus:ring-verde/20 aria-[invalid=true]:border-ambar-oscuro'
-
 const envioVacio: DatosEnvio = { nombre: '', telefono: '', direccion: '', barrio: '', indicaciones: '' }
 
-function Cargando() {
-  return <p className="p-8 text-center text-secondary-color">Preparando tu pedido...</p>
+function Preparando() {
+  return <Cargando texto="Preparando tu pedido..." />
 }
 
 // Dos orígenes:
@@ -50,7 +48,7 @@ interface CompraDirectaProps {
 function CompraDirecta({ productId, talla, cantidad }: CompraDirectaProps) {
   const { product, loading } = useProduct(productId)
 
-  if (loading) return <Cargando />
+  if (loading) return <Preparando />
 
   // Si la URL quedó rara o el producto ya no existe, volvemos a la bolsa
   const valida =
@@ -80,7 +78,7 @@ function CompraBolsa() {
   // Al vaciar la bolsa después de comprar, no hay que mandar a la bolsa vacía
   const [creado, setCreado] = useState(false)
 
-  if (loading || cargandoProductos) return <Cargando />
+  if (loading || cargandoProductos) return <Preparando />
   if (items.length === 0 && !creado) return <Navigate to="/carrito" replace />
 
   async function vaciarBolsa() {
@@ -178,7 +176,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
           onChange={(e) => cambiar(nombre, e.target.value)}
           aria-invalid={mensaje ? true : undefined}
           aria-describedby={mensaje ? `${id}-error` : undefined}
-          className={inputClass}
+          className="campo"
         />
         {mensaje && (
           <p id={`${id}-error`} className="text-sm text-ambar-oscuro">
@@ -190,7 +188,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl py-4">
+    <section className="mx-auto w-full max-w-6xl">
       <h1 className="mb-6 font-display text-3xl font-semibold">Finalizar compra</h1>
 
       <div className="grid gap-8 md:grid-cols-[1fr_360px]">
@@ -198,7 +196,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
           id="form-pedido"
           onSubmit={handleSubmit}
           noValidate
-          className="flex flex-col gap-4 rounded-3xl border border-borders bg-card-bg p-6"
+          className="flex flex-col gap-4 rounded-3xl border border-borders bg-card-bg p-5 sm:p-6"
         >
           <h2 className="font-display text-xl font-semibold">Datos de envío</h2>
           <p className="-mt-2 rounded-2xl bg-second-bg px-4 py-3 text-sm font-medium">
@@ -216,7 +214,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
           <p className="text-sm text-secondary-color">Ciudad: Bogotá D.C.</p>
         </form>
 
-        <aside className="h-fit rounded-3xl border border-borders bg-card-bg p-6">
+        <aside className="h-fit rounded-3xl border border-borders bg-card-bg p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold">Tu pedido</h2>
           <ul className="mt-4 flex flex-col gap-3">
             {items.map((item) => (
@@ -224,15 +222,15 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
                 <img
                   src={item.imagen}
                   alt=""
-                  className="h-16 w-14 shrink-0 rounded-xl bg-second-bg object-cover"
+                  className="aspect-[4/5] w-14 shrink-0 rounded-xl bg-second-bg object-cover"
                 />
-                <div className="flex-1 text-sm">
+                <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold leading-tight">{item.nombre}</p>
                   <p className="text-secondary-color">
                     Talla {item.talla} · {item.cantidad} × {formatPrice(item.precio)}
                   </p>
                 </div>
-                <p className="text-sm font-semibold">{formatPrice(item.precio * item.cantidad)}</p>
+                <p className="shrink-0 text-sm font-semibold">{formatPrice(item.precio * item.cantidad)}</p>
               </li>
             ))}
           </ul>
@@ -270,7 +268,7 @@ function FormularioPedido({ items, alCrear }: FormularioPedidoProps) {
             type="submit"
             form="form-pedido"
             disabled={enviando}
-            className="mt-4 w-full rounded-full bg-ambar px-6 py-3 font-semibold text-verde hover:bg-ambar-oscuro disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-accion mt-4 w-full py-3 disabled:cursor-wait"
           >
             {enviando ? 'Enviando pedido...' : 'Confirmar pedido'}
           </button>
