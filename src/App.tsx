@@ -1,8 +1,10 @@
 import { Link, useSearchParams } from 'react-router'
-import ProductGrid from './components/ProductGrid.tsx'
+import ProductGrid, { ProductGridCargando } from './components/ProductGrid.tsx'
 import usePaginatedProducts from './features/catalog/usePaginatedProducts.ts'
 import CategoryChips from './features/search/CategoryChips.tsx'
+import { tituloFiltro } from './lib/categorias.ts'
 import { POR_PAGINA } from './lib/products.ts'
+import useTitulo from './lib/useTitulo.ts'
 import SearchBar from './features/search/SearchBar.tsx'
 import type { Genero, Tipo } from './types/product.ts'
 
@@ -28,6 +30,15 @@ function App() {
   // El filtro se hace en Firestore y se trae de a POR_PAGINA productos.
   const { productos, cargando, cargandoMas, error, hayMas, cargarMas, reintentar } =
     usePaginatedProducts(genero, tipo)
+  // El título dice qué filtro está puesto (género del header y tipo de las tarjetas)
+  const filtro = tituloFiltro(genero, tipo)
+  useTitulo(filtro)
+
+  // Lleva el mismo filtro a /buscar, donde se puede afinar por precio, talla, etc.
+  const paramsBusqueda = new URLSearchParams()
+  if (genero) paramsBusqueda.set('genero', genero)
+  if (tipo) paramsBusqueda.set('tipo', tipo)
+  const enlaceBusqueda = filtro ? `/buscar?${paramsBusqueda}` : '/buscar'
 
   // Enlace de una categoría: conserva el género elegido y cambia el tipo.
   // Si la categoría ya está activa, el enlace la quita.
@@ -41,8 +52,8 @@ function App() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-10">
-      <section className="rounded-[28px] bg-second-bg px-5 py-8 sm:px-10 sm:py-10">
-        <h1 className="max-w-xl font-display text-4xl font-bold leading-tight sm:text-5xl">
+      <section className="rounded-[28px] bg-second-bg px-5 py-6 sm:px-10 sm:py-10">
+        <h1 className="max-w-xl font-display text-3xl font-bold leading-tight sm:text-5xl">
           Ropa cómoda para todos los días.
         </h1>
         <p className="mt-3 max-w-xl text-secondary-color">
@@ -55,52 +66,70 @@ function App() {
         </div>
         <CategoryChips />
 
-        <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
-          {categorias.map((c) => (
-            <Link
-              key={c.tipo}
-              to={enlaceCategoria(c.tipo)}
-              className={`flex h-24 items-end justify-center rounded-3xl px-1 pb-4 font-display text-sm font-semibold sm:h-28 sm:justify-start sm:p-5 sm:text-xl ${c.fondo} ${
-                tipo === c.tipo ? 'ring-2 ring-verde' : 'hover:brightness-95'
-              }`}
-            >
-              {c.nombre}
-            </Link>
-          ))}
-        </div>
+        {/* Filtran la grilla de abajo sin salir del inicio; tocar la activa la quita */}
+        <p id="titulo-categorias" className="mb-2 mt-6 text-sm font-medium text-secondary-color">
+          Ver en el catálogo de abajo:
+        </p>
+        <nav aria-labelledby="titulo-categorias" className="grid grid-cols-3 gap-3 sm:gap-4">
+          {categorias.map((c) => {
+            const activa = tipo === c.tipo
+            return (
+              <Link
+                key={c.tipo}
+                to={enlaceCategoria(c.tipo)}
+                aria-current={activa ? 'true' : undefined}
+                className={`relative flex h-20 min-w-0 items-end justify-center rounded-3xl px-1 pb-4 font-display text-sm font-semibold sm:h-28 sm:justify-start sm:p-5 sm:text-xl ${c.fondo} ${
+                  activa ? 'ring-2 ring-verde ring-offset-2 ring-offset-second-bg' : 'hover:brightness-95'
+                }`}
+              >
+                {activa && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-verde text-xs text-main-bg sm:right-3 sm:top-3"
+                  >
+                    ✓
+                  </span>
+                )}
+                <span className="truncate">{c.nombre}</span>
+              </Link>
+            )
+          })}
+        </nav>
       </section>
 
-      <section className="flex flex-col gap-6">
-        <h2 className="font-display text-2xl font-semibold">Lo más nuevo</h2>
-
-        {cargando && (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: POR_PAGINA }, (_, i) => (
-              <div key={i} className="h-96 animate-pulse rounded-3xl bg-nav-pill" />
-            ))}
+      <section className="flex flex-col gap-6" aria-labelledby="titulo-catalogo">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <h2 id="titulo-catalogo" className="font-display text-2xl font-semibold sm:text-3xl">
+            {filtro ?? 'Todo el catálogo'}
+          </h2>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {filtro && (
+              <Link to="/" className="pildora">
+                {genero && tipo ? 'Quitar filtros' : 'Quitar filtro'} <span aria-hidden="true">×</span>
+              </Link>
+            )}
+            <Link to={enlaceBusqueda} className="pildora">
+              Más filtros (precio, talla…)
+            </Link>
           </div>
-        )}
+        </div>
+
+        {cargando && <ProductGridCargando cantidad={POR_PAGINA} />}
 
         {!cargando && error && productos.length === 0 && (
-          <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
-            <p className="font-medium">{error}</p>
-            <p className="mt-1 text-sm text-secondary-color">
-              Revisa tu conexión e inténtalo de nuevo.
-            </p>
-            <button
-              type="button"
-              onClick={reintentar}
-              className="mt-4 rounded-full border border-borders bg-second-bg px-6 py-2 font-medium hover:bg-nav-pill"
-            >
+          <div role="alert" className="tarjeta-estado mt-0">
+            <p className="font-display text-xl font-semibold">{error}</p>
+            <p className="text-sm text-secondary-color">Revisa tu conexión e inténtalo de nuevo.</p>
+            <button type="button" onClick={reintentar} className="btn-primario mt-4">
               Reintentar
             </button>
           </div>
         )}
 
         {!cargando && !error && productos.length === 0 && (
-          <div className="rounded-3xl border border-borders bg-card-bg p-6 text-center">
-            <p className="font-medium">No hay productos para mostrar.</p>
-            <Link to="/" className="mt-2 inline-block text-sm text-secondary-color underline">
+          <div className="tarjeta-estado mt-0">
+            <p className="font-display text-xl font-semibold">No hay productos en esta categoría.</p>
+            <Link to="/" className="btn-primario mt-4">
               Ver todo el catálogo
             </Link>
           </div>
@@ -114,11 +143,7 @@ function App() {
               // Falló una página siguiente: se conservan las que ya se ven.
               <div className="mx-auto flex flex-col items-center gap-3 text-center" role="alert">
                 <p className="text-sm text-secondary-color">{error}</p>
-                <button
-                  type="button"
-                  onClick={reintentar}
-                  className="rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill"
-                >
+                <button type="button" onClick={reintentar} className="btn-secundario">
                   Reintentar
                 </button>
               </div>
@@ -128,7 +153,7 @@ function App() {
                 onClick={cargarMas}
                 disabled={cargandoMas}
                 aria-busy={cargandoMas}
-                className="mx-auto flex items-center gap-2 rounded-full border border-borders bg-card-bg px-8 py-3 font-medium hover:bg-nav-pill disabled:cursor-wait disabled:opacity-60"
+                className="btn-secundario mx-auto px-8 disabled:cursor-wait"
               >
                 {cargandoMas && (
                   <span
