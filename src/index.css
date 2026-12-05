@@ -19,3 +19,53 @@
   --color-cat-shoes: #C9D5DA;
   --color-card-bg: #FFFFFF;
 }
+
+@layer base {
+  /* Foco visible igual en toda la tienda, solo al navegar con teclado */
+  :focus-visible {
+    outline: 2px solid var(--color-verde);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Piezas reutilizables para que todas las pantallas se vean igual.
+  - btn-accion (ámbar): la acción que avanza la compra (buscar, agregar, finalizar, confirmar).
+  - btn-primario (verde): la acción principal en el resto de pantallas.
+  - btn-secundario (borde): la alternativa a la principal.
+  Todas miden al menos 44px de alto para el dedo.
+*/
+@layer components {
+  .btn-accion,
+  .btn-primario,
+  .btn-secundario {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-accion {
+    @apply bg-ambar text-verde hover:bg-ambar-oscuro;
+  }
+  .btn-primario {
+    @apply bg-verde text-main-bg hover:bg-secondary-color;
+  }
+  .btn-secundario {
+    @apply border border-verde bg-card-bg text-verde hover:bg-nav-pill;
+  }
+
+  /* Píldoras para filtros, chips y tallas */
+  .pildora {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-borders bg-card-bg px-4 text-sm font-medium transition hover:border-verde disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .pildora-activa {
+    @apply border-verde bg-verde text-main-bg hover:border-verde;
+  }
+
+  /* Campos de formulario */
+  .campo {
+    @apply min-h-11 w-full rounded-2xl border border-borders bg-main-bg px-4 py-2.5 outline-none focus:border-verde focus:ring-2 focus:ring-verde/20 aria-[invalid=true]:border-ambar-oscuro;
+  }
+
+  /* Tarjeta centrada para estados vacíos, errores y "no existe" */
+  .tarjeta-estado {
+    @apply mx-auto mt-8 flex w-full max-w-md flex-col items-center gap-2 rounded-[28px] border border-borders bg-card-bg p-8 text-center;
+  }
+}
