@@ -17,7 +17,7 @@ function OrderConfirmation() {
   const [resultado, setResultado] = useState<Resultado | null>(null)
 
   useEffect(() => {
-    document.title = 'Pedido recibido · PoliStyle'
+    document.title = 'Tu pedido · PoliStyle'
     return () => {
       document.title = 'PoliStyle'
     }
