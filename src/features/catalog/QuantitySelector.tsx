@@ -8,7 +8,7 @@ interface QuantitySelectorProps {
 // Botones − y + para elegir la cantidad, entre 1 y max.
 function QuantitySelector({ value, max, onChange, disabled = false }: QuantitySelectorProps) {
   const botonClass =
-    'flex h-10 w-10 items-center justify-center rounded-full text-lg font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-40'
+    'flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold hover:bg-nav-pill disabled:cursor-not-allowed disabled:opacity-40'
 
   return (
     <div>

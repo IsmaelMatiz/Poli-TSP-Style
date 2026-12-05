@@ -68,7 +68,7 @@ function Product() {
 
   if (loading) {
     return (
-      <div aria-busy="true" aria-label="Cargando producto" className="mx-auto w-full max-w-6xl py-4">
+      <div aria-busy="true" aria-label="Cargando producto" className="mx-auto w-full max-w-6xl">
         <div className="mb-6 h-4 w-48 animate-pulse rounded-full bg-second-bg" />
         <div className="grid gap-8 md:grid-cols-2 md:gap-12">
           <div className="aspect-[4/5] w-full animate-pulse rounded-[28px] bg-second-bg" />
@@ -90,21 +90,21 @@ function Product() {
 
   if (error) {
     return (
-      <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center">
-        <p role="alert">{error}</p>
-        <Link to="/" className="mt-4 inline-block font-semibold underline">Volver al catálogo</Link>
+      <section role="alert" className="tarjeta-estado">
+        <h1 className="font-display text-xl font-semibold">{error}</h1>
+        <p className="text-sm text-secondary-color">Revisa tu conexión e inténtalo de nuevo.</p>
+        <Link to="/" className="btn-primario mt-4">
+          Ver el catálogo
+        </Link>
       </section>
     )
   }
 
   if (!product) {
     return (
-      <section className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-borders bg-card-bg p-8 text-center">
+      <section className="tarjeta-estado">
         <h1 className="font-display text-xl font-semibold">Este producto no existe o ya no está disponible</h1>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-full bg-verde px-6 py-3 font-semibold text-main-bg hover:opacity-90"
-        >
+        <Link to="/" className="btn-primario mt-4">
           Ver el catálogo
         </Link>
       </section>
@@ -121,13 +121,16 @@ function Product() {
       <div role="status" className="fixed inset-x-4 bottom-4 flex justify-center sm:inset-x-auto sm:right-8">
         {avisoVisible && (
           <p
-            className={`flex items-center gap-4 rounded-full px-5 py-3 text-sm font-semibold shadow-lg ${
+            className={`flex items-center gap-4 rounded-3xl px-5 py-3 text-sm font-semibold shadow-lg sm:rounded-full ${
               aviso.ok ? 'bg-verde text-main-bg' : 'bg-cat-pants text-verde'
             }`}
           >
             {aviso.texto}
             {aviso.ok && (
-              <Link to="/carrito" className="rounded-full bg-ambar px-4 py-1.5 text-verde hover:bg-ambar-oscuro">
+              <Link
+                to="/carrito"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-ambar px-4 text-verde hover:bg-ambar-oscuro"
+              >
                 Ver bolsa
               </Link>
             )}
